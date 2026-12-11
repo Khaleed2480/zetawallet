@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "ZetaWallet",
+  "version": "0.1.0",
+  "description": "Your Wallet. Your AI. Your Control.",
+  "action": { "default_popup": "popup.html", "default_title": "ZetaWallet" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "options_page": "dashboard.html",
+  "permissions": ["storage", "sidePanel"]
+}

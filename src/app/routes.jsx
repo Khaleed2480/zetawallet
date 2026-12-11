@@ -5,7 +5,8 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import PopupLayout from "@/layouts/PopupLayout";
 import SidePanelLayout from "@/layouts/SidePanelLayout";
 import PlaceholderPage from "@/pages/PlaceholderPage";
-
+import PopupActivityPage from "@/pages/popup/PopupActivityPage";
+import PopupSettingsPage from "@/pages/popup/PopupSettingsPage";
 import LandingPage from "@/pages/landing/LandingPage";
 import OnboardingPage from "@/pages/onboarding/OnboardingPage";
 import DashboardPage from "@/pages/dashboard/DashboardPage";
@@ -55,9 +56,9 @@ export default function AppRoutes() {
 
       <Route path="/popup" element={<PopupLayout />}>
         <Route index element={<PopupWalletPage />} />
-        <Route path="activity" element={P("Activity", "Recent activity in the popup. Coming with the extension build.")} />
+       <Route path="activity" element={<PopupActivityPage />} />
         <Route path="ai" element={<PopupAIPage />} />
-        <Route path="settings" element={P("Settings", "Popup settings. Coming with the extension build.")} />
+        <Route path="settings" element={<PopupSettingsPage />} />
       </Route>
 
       <Route path="/sidepanel" element={<SidePanelLayout />}>
