@@ -1,27 +1,29 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import OnboardingPage from "@/pages/onboarding/OnboardingPage";
-import LearnPage from "@/pages/learn/LearnPage";
-import GnoPage from "@/pages/gno/GnoPage";
-import NotificationsPage from "@/pages/notifications/NotificationsPage";
-import SettingsPage from "@/pages/settings/SettingsPage";
-import AssetsPage from "@/pages/assets/AssetsPage";
-import SwapPage from "@/pages/swap/SwapPage";
-import ApprovalsPage from "@/pages/approvals/ApprovalsPage";
-import SecurityPage from "@/pages/security/SecurityPage";
 import MarketingLayout from "@/layouts/MarketingLayout";
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import PopupLayout from "@/layouts/PopupLayout";
 import SidePanelLayout from "@/layouts/SidePanelLayout";
-import LandingPage from "@/pages/landing/LandingPage";
 import PlaceholderPage from "@/pages/PlaceholderPage";
+
+import LandingPage from "@/pages/landing/LandingPage";
+import OnboardingPage from "@/pages/onboarding/OnboardingPage";
 import DashboardPage from "@/pages/dashboard/DashboardPage";
-import PopupWalletPage from "@/pages/popup/PopupWalletPage";
+import AssetsPage from "@/pages/assets/AssetsPage";
 import AssistantPage from "@/pages/assistant/AssistantPage";
+import SendReceivePage from "@/pages/send-receive/SendReceivePage";
+import SwapPage from "@/pages/swap/SwapPage";
+import TransactionsPage from "@/pages/transactions/TransactionsPage";
+import ApprovalsPage from "@/pages/approvals/ApprovalsPage";
+import SecurityPage from "@/pages/security/SecurityPage";
+import LearnPage from "@/pages/learn/LearnPage";
+import GnoPage from "@/pages/gno/GnoPage";
+import NotificationsPage from "@/pages/notifications/NotificationsPage";
+import SettingsPage from "@/pages/settings/SettingsPage";
+
+import PopupWalletPage from "@/pages/popup/PopupWalletPage";
 import PopupAIPage from "@/surfaces/popup/PopupAIPage";
 import SidePanelPage from "@/surfaces/sidepanel/SidePanelPage";
-import SendReceivePage from "@/pages/send-receive/SendReceivePage";
-import TransactionsPage from "@/pages/transactions/TransactionsPage";
 
 const P = (title, description) => <PlaceholderPage title={title} description={description} />;
 
@@ -33,35 +35,33 @@ export default function AppRoutes() {
       </Route>
 
       <Route element={<AuthLayout />}>
-        <Route path="/login" element={P("Log in")} />
-        <Route path="/signup" element={P("Sign up")} />
         <Route path="/onboarding" element={<OnboardingPage />} />
       </Route>
 
       <Route path="/app" element={<DashboardLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="assets" element={<AssetsPage />} />
-       <Route path="assistant" element={<AssistantPage />} />
+        <Route path="assistant" element={<AssistantPage />} />
         <Route path="send-receive" element={<SendReceivePage />} />
         <Route path="swap" element={<SwapPage />} />
-       <Route path="transactions" element={<TransactionsPage />} />
+        <Route path="transactions" element={<TransactionsPage />} />
         <Route path="approvals" element={<ApprovalsPage />} />
-       <Route path="security" element={<SecurityPage />} />
-       <Route path="learn" element={<LearnPage />} />
-       <Route path="gno" element={<GnoPage />} />
-       <Route path="notifications" element={<NotificationsPage />} />
-       <Route path="settings" element={<SettingsPage />} />
+        <Route path="security" element={<SecurityPage />} />
+        <Route path="learn" element={<LearnPage />} />
+        <Route path="gno" element={<GnoPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
       </Route>
 
       <Route path="/popup" element={<PopupLayout />}>
         <Route index element={<PopupWalletPage />} />
-        <Route path="activity" element={P("Activity")} />
+        <Route path="activity" element={P("Activity", "Recent activity in the popup. Coming with the extension build.")} />
         <Route path="ai" element={<PopupAIPage />} />
-        <Route path="settings" element={P("Settings")} />
+        <Route path="settings" element={P("Settings", "Popup settings. Coming with the extension build.")} />
       </Route>
 
       <Route path="/sidepanel" element={<SidePanelLayout />}>
-       <Route index element={<SidePanelPage />} />
+        <Route index element={<SidePanelPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
