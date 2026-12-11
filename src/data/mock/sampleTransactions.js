@@ -1,0 +1,43 @@
+// SAMPLE DATA ONLY. Shown only when the user chooses "Preview with sample data".
+export const sampleTransactions = [
+  {
+    id: "s1", type: "swap", title: "Swapped ETH for USDC", network: "Ethereum", time: "14 mins ago",
+    status: "success", amount: "0.50 ETH", fee: "$5.72",
+    hash: "0x9a4f1c2b7d3e8a5f6b0c4d2e1f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e8e9",
+    from: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+    to: "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+    contract: "Uniswap V3 Router (verified source)",
+    risk: { level: "low", note: "No issues detected. The router has verified source code and no lingering token approval was created." },
+    explanation: "You exchanged 0.50 ETH for USDC through a decentralized exchange. The router contract took your ETH and sent USDC back to your wallet in the same transaction. The fee paid the network's validators for processing it.",
+  },
+  {
+    id: "s2", type: "contract", title: "Approve USDC spending limit", network: "Ethereum", time: "4 hours ago",
+    status: "pending", amount: "Approval only", fee: "$3.50",
+    hash: "0x1b2c3d4e5f60718293a4b5c6d7e8f9012a3b4c5d6e7f8091a2b3c4d5e6f7a8b9",
+    from: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+    to: "0x89b4c910a2d88f104e2390b1d4567e8f9a0b12f12a",
+    contract: "Unverified contract",
+    risk: { level: "high", note: "High risk. The contract source code is not verified and the approval may be unlimited. Review the amount before continuing." },
+    explanation: "This transaction gives a smart contract permission to spend your USDC. No tokens move yet, but the contract can spend up to the approved amount later. If the amount is unlimited, it can spend all of your USDC until you revoke it.",
+  },
+  {
+    id: "s3", type: "receive", title: "Received ARB treasury claim", network: "Arbitrum", time: "Yesterday",
+    status: "success", amount: "420 ARB", fee: "$0.13",
+    hash: "0x5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    from: "0x1F72a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b",
+    to: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+    contract: "None (plain transfer)",
+    risk: { level: "low", note: "No issues detected. This was an incoming transfer and required nothing from you." },
+    explanation: "You received 420 ARB from another address. Incoming transfers don't need your approval, and the sender paid the network fee.",
+  },
+  {
+    id: "s4", type: "send", title: "Send USDC to cold wallet", network: "Ethereum", time: "3 days ago",
+    status: "failed", amount: "1,200 USDC", fee: "$2.86",
+    hash: "0xaa11bb22cc33dd44ee55ff66aa11bb22cc33dd44ee55ff66aa11bb22cc33dd44",
+    from: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+    to: "0x3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f",
+    contract: "USDC token contract",
+    risk: { level: "review", note: "Review advised. The transaction failed, so no USDC moved, but a fee was still charged." },
+    explanation: "This transfer did not go through, so your 1,200 USDC stayed in your wallet. Failed transactions can still cost a fee, because the network did the work of trying to run it.",
+  },
+];

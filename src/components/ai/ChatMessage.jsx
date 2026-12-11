@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { Sparkles, Copy, Check, RotateCw } from "lucide-react";
+import ActionChip from "./ActionChip";
+import { cn } from "@/lib/cn";
+
+export default function ChatMessage({ message, onRetry }) {
+  const [copied, setCopied] = useState(false);
+
+  if (message.role === "user") {
+    return (
+      <div className="flex justify-end">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-3.5 py-2.5 text-sm font-medium text-black">
+          {message.text}
+        </div>
+      </div>
+    );
+  }
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  return (
+    <div className="flex gap-2.5">
+      <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
+        <Sparkles size={14} />
+      </div>
+      <div className="min-w-0 max-w-[92%]">
+        <div
+          className={cn(
+            "rounded-2xl rounded-tl-md border bg-card px-3.5 py-2.5 text-sm leading-relaxed",
+            message.error ? "border-danger/40" : "border-line"
+          )}
+        >
+          <p>{message.text}</p>
+
+          {message.card?.type === "wallet" && (
+            <div className="mt-3 rounded-xl border border-line bg-surface p-3">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                {message.card.title}
+              </p>
+              <dl className="space-y-1.5 text-xs">
+                {message.card.rows.map((r) => (
+                  <div key={r.label} className="flex justify-between gap-3">
+                    <dt className="text-muted">{r.label}</dt>
+                    <dd className="font-mono">{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {message.actions?.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {message.actions.map((a, i) => (
+                <ActionChip key={i} action={a} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-1 flex items-center gap-3 px-1 text-[11px] text-muted">
+          {!message.error && (
+            <button onClick={copy} className="flex items-center gap-1 hover:text-ink">
+              {copied ? <Check size={11} className="text-success" /> : <Copy size={11} />}
+              {copied ? "Copied" : "Copy"}
+            </button>
+          )}
+          {message.error && message.retryText && (
+            <button
+              onClick={() => onRetry(message.retryText)}
+              className="flex items-center gap-1 text-danger hover:underline"
+            >
+              <RotateCw size={11} /> Try again
+            </button>
+          )}
+          {message.demo && <span className="rounded bg-elevated px-1.5 py-0.5">Demo reply</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
