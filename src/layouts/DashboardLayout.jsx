@@ -129,10 +129,16 @@ export default function DashboardLayout() {
             <ConnectGate />
           ) : (
             <>
-              {status === "disconnected" && (
+              {(status === "none" || status === "locked") && (
                 <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
-                  <span>You're viewing ZetaWallet without a wallet. Pages show empty or sample data.</span>
-                  <Link to="/onboarding" className="font-semibold underline">Get a wallet</Link>
+                  <span>
+                    {status === "locked"
+                      ? "Your wallet is locked. Unlock it to see your data."
+                      : "You're viewing ZetaWallet without a wallet. Pages show empty or sample data."}
+                  </span>
+                  <Link to="/onboarding" className="font-semibold underline">
+                    {status === "locked" ? "Unlock" : "Create a wallet"}
+                  </Link>
                 </div>
               )}
               <Outlet />

@@ -1,71 +1,65 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import {
-  restore, connect as providerConnect, disconnect as providerDisconnect,
-  getNetworks, onAccountsChanged,
-} from "@/services/wallet/walletProvider";
+import { getNetworks } from "@/services/wallet/walletProvider";
+import * as ks from "@/services/wallet/keystore";
 
 const WalletContext = createContext(null);
 
+// status: loading | none (no wallet) | locked | connected (unlocked)
 export function WalletProvider({ children }) {
-  const [account, setAccount] = useState(null);
   const [networks, setNetworks] = useState([]);
   const [network, setNetwork] = useState(null);
-  const [status, setStatus] = useState("loading"); // loading | disconnected | connected
-  const [error, setError] = useState(null); // NO_PROVIDER | REJECTED | null
+  const [status, setStatus] = useState("loading");
+  const [address, setAddress] = useState(null);
 
   useEffect(() => {
     (async () => {
       const nets = await getNetworks();
       setNetworks(nets);
-      setNetwork(nets[0]);
-      const acc = await restore().catch(() => null);
-      setAccount(acc);
-      setStatus(acc ? "connected" : "disconnected");
+      setNetwork(nets.find((n) => n.tag === "GNO") ?? nets[0]);
+      setAddress(ks.getStoredAddress());
+      setStatus(ks.hasWallet() ? (ks.isUnlocked() ? "connected" : "locked") : "none");
     })();
   }, []);
 
-  useEffect(
-    () =>
-      onAccountsChanged((accounts) => {
-        if (accounts.length) {
-          setAccount({ address: accounts[0], name: "Connected wallet" });
-          setStatus("connected");
-        } else {
-          setAccount(null);
-          setStatus("disconnected");
-        }
-      }),
-    []
-  );
+  // Used by both Create and Import. Saves the encrypted wallet and unlocks it.
+  const saveWallet = useCallback(async (mnemonic, password) => {
+    const a = await ks.saveWallet(mnemonic, password);
+    setAddress(a);
+    setStatus("connected");
+  }, []);
 
-  const connect = useCallback(async () => {
-    setError(null);
-    try {
-      const acc = await providerConnect();
-      setAccount(acc);
-      setStatus("connected");
-    } catch (e) {
-      setError(e.message === "NO_PROVIDER" ? "NO_PROVIDER" : "REJECTED");
-    }
+  const unlock = useCallback(async (password) => {
+    const a = await ks.unlock(password);
+    setAddress(a);
+    setStatus("connected");
+  }, []);
+
+  const lock = useCallback(() => {
+    ks.lock();
+    setStatus(ks.hasWallet() ? "locked" : "none");
+  }, []);
+
+  const removeWallet = useCallback(() => {
+    ks.deleteWallet();
+    setAddress(null);
+    setStatus("none");
   }, []);
 
   const value = useMemo(
     () => ({
-      account,
-      address: account?.address ?? null,
+      account: address ? { address, name: "ZetaWallet" } : null,
+      address,
       networks,
       network,
       setNetwork,
       status,
-      error,
-      connect,
-      disconnect: async () => {
-        await providerDisconnect();
-        setAccount(null);
-        setStatus("disconnected");
-      },
+      saveWallet,
+      unlock,
+      lock,
+      removeWallet,
+      disconnect: lock, // Settings "Disconnect" now locks the wallet
     }),
-    [account, networks, network, status, error, connect]
+    [address, networks, network, status, saveWallet, unlock, lock, removeWallet]
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
