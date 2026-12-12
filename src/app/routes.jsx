@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import MarketingLayout from "@/layouts/MarketingLayout";
 import AuthLayout from "@/layouts/AuthLayout";
+import WalletTestPage from "@/pages/dev/WalletTestPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import PopupLayout from "@/layouts/PopupLayout";
 import SidePanelLayout from "@/layouts/SidePanelLayout";
@@ -64,6 +65,7 @@ export default function AppRoutes() {
       <Route path="/sidepanel" element={<SidePanelLayout />}>
         <Route index element={<SidePanelPage />} />
       </Route>
+      <Route path="/dev/wallet-test" element={<WalletTestPage />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
