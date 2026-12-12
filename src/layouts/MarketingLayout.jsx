@@ -14,7 +14,7 @@ export default function MarketingLayout() {
             <a href="#faq" className="hover:text-ink">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Button as={Link} to="/onboarding" size="sm">Install Extension</Button>
+            <Button as={Link} to="/app" size="sm">Open Dashboard</Button>
           </div>
         </div>
       </header>

@@ -15,6 +15,7 @@ async function getEthMarket() {
 }
 
 export async function getTokens(address) {
+  if (!address) return [];
   if (!USE_MOCK) return api(`/wallet/${address}/tokens`);
 
   const [balance, market, network] = await Promise.all([

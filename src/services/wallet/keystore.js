@@ -1,6 +1,6 @@
 import { GnoWallet } from "@gnolang/gno-js-client";
-import { entropyToMnemonic, generateEntropy } from "@gnolang/tm2-js-client";
-
+import { generateMnemonic as bip39Generate } from "@scure/bip39";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
 // TESTNET ONLY. Encrypted recovery phrase storage.
 // Only the ENCRYPTED phrase is stored. The phrase and password are never logged,
 // sent to the backend or sent to the AI.
@@ -42,7 +42,7 @@ export const getWallet = () => session?.wallet ?? null;
 
 // Step 1 of creating: make a new phrase. NOT saved yet. The user must confirm they wrote it down.
 export function generateMnemonic() {
-  return entropyToMnemonic(generateEntropy());
+  return bip39Generate(wordlist, 256); // 256 bits = 24 words
 }
 
 // Checks a phrase and returns its address. Throws if the phrase is invalid.

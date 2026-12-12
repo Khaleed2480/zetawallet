@@ -78,9 +78,10 @@ export default function LandingPage() {
           <p className="mt-5 max-w-xl text-muted">
             Manage your assets, understand your transactions and explore DeFi with an AI-powered wallet built for Google Chrome.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button as={Link} to="/onboarding" size="lg">Install Extension</Button>
-            <Button as="a" href="#features" variant="secondary" size="lg">Explore Features</Button>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button as={Link} to="/app" size="lg">Open Dashboard</Button>
+            <Button as={Link} to="/onboarding" variant="secondary" size="lg">Install Extension</Button>
+            <Button as="a" href="#features" variant="ghost" size="lg">Explore Features</Button>
           </div>
           <p className="mt-4 text-xs text-muted">Development build. The Chrome Web Store version is not published yet.</p>
         </div>

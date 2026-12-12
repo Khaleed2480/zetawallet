@@ -54,13 +54,13 @@ export default function DashboardLayout() {
         </div>
 
         <div className={cn("mx-3 mb-3 rounded-xl border border-line bg-card p-3", collapsed && "md:hidden")}>
-          <p className="text-sm font-medium">{account?.name ?? "Not connected"}</p>
+          <p className="text-sm font-medium">{account?.name ?? "No wallet"}</p>
           <button
             onClick={copyAddress}
             disabled={!address}
             className="mt-1 flex items-center gap-1.5 font-mono text-xs text-muted hover:text-ink"
           >
-            {address ? shortAddress(address) : "No wallet connected"}
+            {address ? shortAddress(address) : "Not connected"}
             {address && (copied ? <Check size={12} className="text-success" /> : <Copy size={12} />)}
           </button>
         </div>
@@ -125,7 +125,19 @@ export default function DashboardLayout() {
         </header>
 
         <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6">
-          {status === "connected" ? <Outlet /> : <ConnectGate />}
+          {import.meta.env.MODE === "extension" && status !== "connected" ? (
+            <ConnectGate />
+          ) : (
+            <>
+              {status === "disconnected" && (
+                <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
+                  <span>You're viewing ZetaWallet without a wallet. Pages show empty or sample data.</span>
+                  <Link to="/onboarding" className="font-semibold underline">Get a wallet</Link>
+                </div>
+              )}
+              <Outlet />
+            </>
+          )}
         </main>
       </div>
     </div>
