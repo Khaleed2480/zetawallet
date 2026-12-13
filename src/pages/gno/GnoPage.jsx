@@ -51,7 +51,7 @@ export default function GnoPage() {
               <Compass size={16} className="text-accent" /> Gno.land
             </p>
             <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
-              Gno.land runs smart contracts written in Gno, called realms. ZetaWallet is built to show what a realm
+              Gno.land runs smart contracts written in Gno, called realms. Zetora Wallet is built to show what a realm
               call does before you sign it.
             </p>
           </div>

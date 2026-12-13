@@ -63,7 +63,7 @@ export function WalletProvider({ children }) {
       account: viewAs
         ? { address: viewAs, name: "Preview (read-only)" }
         : address
-        ? { address, name: "ZetaWallet" }
+        ? { address, name: "Zetora Wallet" }
         : null,
       address: viewAs ?? address,
       readOnly: !!viewAs,

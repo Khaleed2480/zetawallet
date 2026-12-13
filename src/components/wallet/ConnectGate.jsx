@@ -18,7 +18,7 @@ export default function ConnectGate({ fullScreen = false }) {
       <UnlockForm />
     ) : (
       <div className="space-y-3 text-center">
-        <h2 className="text-lg font-semibold">Welcome to ZetaWallet</h2>
+        <h2 className="text-lg font-semibold">Welcome to Zetora Wallet</h2>
         <p className="text-sm text-muted">Create a wallet to get started. Your keys stay encrypted on this device.</p>
         <Button as={Link} to="/onboarding/create" className="w-full" size="lg">
           <KeyRound size={16} /> Create wallet

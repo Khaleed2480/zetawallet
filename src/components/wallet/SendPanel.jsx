@@ -78,7 +78,7 @@ export default function SendPanel() {
         <Loader2 size={28} className="mx-auto animate-spin text-accent" />
         <h2 className="mt-4 text-lg font-semibold">Waiting for your wallet</h2>
         <p className="mt-2 text-sm text-muted">
-          Open MetaMask, review the transaction and approve or reject it. ZetaWallet cannot sign for you.
+          Open MetaMask, review the transaction and approve or reject it. Zetora Wallet cannot sign for you.
         </p>
       </Card>
     );

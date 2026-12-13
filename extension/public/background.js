@@ -1,7 +1,8 @@
-// Clicking the ZetaWallet icon opens the full dashboard in a browser tab.
-// The side panel stays available from Chrome's side-panel menu.
-chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
+// Clicking the Zetora Wallet icon opens the side panel: the tall panel beside the page.
+function enablePanel() {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
+}
 
-chrome.action.onClicked.addListener(() => {
-  chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") + "#/app" });
-});
+chrome.runtime.onInstalled.addListener(enablePanel);
+chrome.runtime.onStartup.addListener(enablePanel);
+enablePanel();

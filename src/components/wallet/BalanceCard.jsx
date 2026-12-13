@@ -2,6 +2,7 @@ import { useState } from "react";
 import Card from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import ErrorNotice from "@/components/ui/ErrorNotice";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import PortfolioChart from "./PortfolioChart";
 import QuickActions from "./QuickActions";
 import { useTokens, usePortfolio } from "@/hooks/useWalletData";
@@ -13,6 +14,7 @@ export default function BalanceCard() {
   const [range, setRange] = useState("7D");
   const tokens = useTokens();
   const history = usePortfolio();
+  const narrow = useMediaQuery("(max-width: 767px)");
 
   if (tokens.error) {
     return (
@@ -26,7 +28,7 @@ export default function BalanceCard() {
           <ErrorNotice message="Could not load your balance." onRetry={tokens.reload} />
         </div>
         <div className="border-t border-line pt-5">
-          <QuickActions />
+        <QuickActions compact={narrow} />
         </div>
       </Card>
     );

@@ -120,7 +120,7 @@ export default function ApprovalsPage() {
             {isSample && <p className="mt-2 text-warning">Sample data: revoking is disabled.</p>}
           </>
         )}
-        {phase === "waiting" && <p>Open MetaMask and approve or reject the request. ZetaWallet cannot sign for you.</p>}
+        {phase === "waiting" && <p>Open MetaMask and approve or reject the request. Zetora Wallet cannot sign for you.</p>}
         {phase === "success" && (
           <p className="flex items-start gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-success" /> Your wallet sent it. The permission is removed once the transaction confirms.</p>
         )}

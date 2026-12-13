@@ -11,7 +11,7 @@ export default function Logo({ size = 28, showText = true }) {
         <rect width="32" height="32" rx="9" fill="url(#zeta-g)" />
         <path d="M9 10h14l-9 12h9" stroke="#0B0B0B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      {showText && <span className="font-semibold tracking-tight">ZetaWallet</span>}
+      {showText && <span className="font-semibold tracking-tight">Zetora Wallet</span>}
     </div>
   );
 }

@@ -44,7 +44,7 @@ export default function ChatPanel({ className }) {
       <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles size={15} className="text-accent" /> ZetaWallet AI
+            <Sparkles size={15} className="text-accent" /> Zetora Wallet AI
           </p>
           <p className="truncate font-mono text-[11px] text-muted">
             {address ? `Context: ${shortAddress(address)}` : "No wallet connected"}

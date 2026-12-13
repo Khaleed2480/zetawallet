@@ -25,7 +25,7 @@ export default function OnboardingPage() {
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome to ZetaWallet</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Welcome to Zetora Wallet</h1>
         <p className="mt-2 text-sm text-muted">Your wallet, created and kept on this device.</p>
       </div>
 

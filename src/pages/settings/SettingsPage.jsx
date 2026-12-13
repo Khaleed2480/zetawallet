@@ -87,7 +87,7 @@ export default function SettingsPage() {
           </div>
         ))}
         <p className="pt-3 text-[11px] text-muted">
-          This sets which network ZetaWallet displays. Switch the network in your wallet app too, because the wallet decides which chain a transaction uses.
+          This sets which network Zetora Wallet displays. Switch the network in your wallet app too, because the wallet decides which chain a transaction uses.
         </p>
       </Section>
 
@@ -118,7 +118,7 @@ export default function SettingsPage() {
       <Card className="border-danger/30 p-5">
         <h2 className="text-sm font-semibold text-danger">Disconnect</h2>
         <p className="mt-1 text-xs text-muted">
-          This clears ZetaWallet's session in this tab. Your wallet app may still list this site as connected. Remove it
+          This clears Zetora Wallet's session in this tab. Your wallet app may still list this site as connected. Remove it
           under Permissions in MetaMask to fully disconnect.
         </p>
         <Button variant="danger" size="sm" className="mt-3" onClick={() => setConfirm(true)}>Disconnect wallet</Button>
@@ -136,7 +136,7 @@ export default function SettingsPage() {
           navigate("/app");
         }}
       >
-        <p>ZetaWallet will forget this account until you connect again. No funds are affected.</p>
+        <p>Zetora Wallet will forget this account until you connect again. No funds are affected.</p>
       </ConfirmationModal>
     </div>
   );

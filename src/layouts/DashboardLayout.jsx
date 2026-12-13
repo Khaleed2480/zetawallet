@@ -5,8 +5,10 @@ import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import NetworkSelector from "@/components/wallet/NetworkSelector";
 import ConnectGate from "@/components/wallet/ConnectGate";
+import PanelShell from "@/layouts/PanelShell";
 import { dashboardNav } from "@/lib/nav";
 import { isExtension, openDashboard } from "@/lib/extension";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useWallet } from "@/hooks/useWallet";
 import { shortAddress } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -17,10 +19,13 @@ export default function DashboardLayout() {
   const [copied, setCopied] = useState(false);
   const { pathname } = useLocation();
   const { account, status } = useWallet();
+  const narrow = useMediaQuery("(max-width: 767px)");
   const address = account?.address ?? "";
 
-  // In the extension, no unlocked wallet means a full-height Create / Import / Unlock screen.
+  // Extension, no unlocked wallet: full-height Create / Import / Unlock screen.
   if (isExtension && status !== "connected") return <ConnectGate fullScreen />;
+  // Extension side panel (narrow): the compact MetaMask-style layout.
+  if (isExtension && narrow) return <PanelShell />;
 
   const title = dashboardNav.find((n) => (n.end ? pathname === n.to : pathname.startsWith(n.to)))?.label ?? "Overview";
 
@@ -113,7 +118,7 @@ export default function DashboardLayout() {
               <Menu size={20} />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted">ZetaWallet / {title}</p>
+              <p className="truncate text-[11px] text-muted">Zetora Wallet / {title}</p>
               <h1 className="truncate text-lg font-semibold leading-tight">{title}</h1>
             </div>
           </div>
@@ -146,7 +151,7 @@ export default function DashboardLayout() {
               <span>
                 {status === "locked"
                   ? "Your wallet is locked. Unlock it to see your data."
-                  : "You're viewing ZetaWallet without a wallet. Pages show empty or sample data."}
+                  : "You're viewing Zetora Wallet without a wallet. Pages show empty or sample data."}
               </span>
               <Link to="/onboarding" className="font-semibold underline">
                 {status === "locked" ? "Unlock" : "Create a wallet"}

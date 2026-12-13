@@ -26,7 +26,7 @@ export default function MarketingLayout() {
       </header>
       <Outlet />
       <footer className="border-t border-line py-8 text-center text-xs text-muted">
-        ZetaWallet · Your Wallet. Your AI. Your Control.
+        Zetora Wallet · Your Wallet. Your AI. Your Control.
       </footer>
     </div>
   );

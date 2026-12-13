@@ -61,7 +61,7 @@ export default function SecurityPage() {
         )}
         {unsupported && (
           <p className="mt-4 rounded-lg bg-warning/10 p-3 text-xs text-warning">
-            Your wallet is on a network ZetaWallet does not support yet.
+            Your wallet is on a network Zetora Wallet does not support yet.
           </p>
         )}
       </Card>

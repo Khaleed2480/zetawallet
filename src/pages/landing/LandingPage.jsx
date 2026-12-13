@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Sparkles, ShieldCheck, MessageSquare, Eye, ChevronDown, ArrowUpRight, ArrowDownLeft, Repeat,
-  Wallet, FileSearch, Lock, BookOpen, PanelRight, LayoutDashboard, Compass, CircleCheck, CircleDashed,
+  ChevronDown, CircleCheck, CircleDashed, Wallet, ArrowUpRight, FileSearch, Lock, BookOpen, Compass,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+/* ---------------- content ---------------- */
 const steps = [
   ["01", "Create your wallet", "Set a password and write down your recovery phrase. Your keys stay encrypted on your device."],
   ["02", "Chat with your wallet", "Ask about balances, fees and permissions in plain language."],
@@ -14,34 +14,25 @@ const steps = [
 ];
 
 const features = [
-  [MessageSquare, "Talk to your wallet", "Ask questions and get taken to the right screen, with the details filled in."],
-  [Eye, "Understand every transaction", "Plain-language explanations of fees, transfers and contract calls."],
-  [ShieldCheck, "Permission watch", "See what can act on your funds, and act on anything that looks wrong."],
-  [Sparkles, "Learn as you go", "A built-in learning centre, with an Ask AI button on every topic."],
+  ["Talk to your wallet", "Ask a question and get taken to the right screen, with the details already filled in."],
+  ["Understand every transaction", "Fees, transfers and contract calls explained in plain language."],
+  ["Watch your permissions", "See what can act on your funds, and act on anything that looks wrong."],
+  ["Learn as you go", "A built-in learning centre, with an Ask AI button on every topic."],
 ];
 
 const abilities = [
-  [Wallet, "Your own wallet", "Create or import a wallet that lives on your device, protected by your password."],
+  [Wallet, "Your own wallet", "Create or import a wallet that lives on your device, locked by your password."],
   [ArrowUpRight, "Send and receive", "Share your address to receive. Review the fee and recipient before you send."],
-  [FileSearch, "Readable history", "Every transfer listed with its status, sender, recipient and fee."],
-  [Lock, "Security centre", "Alerts and observations with clear labels: no issues detected, review advised, high risk."],
-  [BookOpen, "Learning centre", "Short guides on gas, allowances, swaps and staking, with an AI follow-up."],
+  [FileSearch, "Readable history", "Every transfer with its status, sender, recipient and fee."],
+  [Lock, "Security centre", "Observations labelled no issues detected, review advised or high risk."],
+  [BookOpen, "Learning centre", "Short guides on gas, allowances, swaps and staking."],
   [Compass, "Gno.land explorer", "Network status and realms on the Onyx testnet."],
 ];
 
-const prompts = [
-  "What's my balance?",
-  "Explain my last transaction",
-  "What is a gas fee?",
-  "What does approving a contract do?",
-  "How do I send crypto?",
-  "What is a realm on Gno.land?",
-];
-
-const surfaces = [
-  [PanelRight, "Side panel", "Open ZetaWallet beside any page while you browse."],
-  [LayoutDashboard, "Full dashboard", "Assets, history, security and the explorer in a full tab."],
-];
+const promptsA = ["What's my balance?", "Explain my last transaction", "What is a gas fee?", "How do I send crypto?"];
+const promptsB = ["What does approving a contract do?", "What is a realm on Gno.land?", "Is this address new to me?", "Show my recent activity"];
+const typed = ["Send 20 GNOT to my friend", "What is a gas fee?", "Explain my last transaction", "What's my balance?"];
+const marquee = ["Self-custodial", "AI that explains", "Built on Gno.land", "You approve everything"];
 
 const status = [
   [true, "Create or import a wallet on your device"],
@@ -54,54 +45,143 @@ const status = [
 
 const faqs = [
   ["Does the AI send or sign transactions for me?", "No. The AI explains and guides. Every transaction is reviewed and approved by you."],
-  ["Where are my keys kept?", "Encrypted on your device with your password. They are never sent to the AI or to our servers. ZetaWallet is testnet only for now, so do not use it with real funds."],
-  ["Does ZetaWallet say a transaction is safe?", "No. It shows observations like 'No issues detected', 'Review advised' or 'High risk'. These are not guarantees, so always check the details yourself."],
-  ["How does Gno.land fit in?", "ZetaWallet runs on the Gno.land Onyx testnet. It is built to explain realm calls the way other wallets explain contract calls."],
+  ["Where are my keys kept?", "Encrypted on your device with your password. They are never sent to the AI or to our servers. Zetora Wallet is testnet only for now, so do not use it with real funds."],
+  ["Does Zetora Wallet say a transaction is safe?", "No. It shows observations like 'No issues detected', 'Review advised' or 'High risk'. These are not guarantees, so always check the details yourself."],
+  ["How does Gno.land fit in?", "Zetora Wallet runs on the Gno.land Onyx testnet. It is built to explain realm calls the way other wallets explain contract calls."],
   ["What if I forget my password?", "Restore your wallet with your recovery phrase. We cannot recover it for you, so keep the phrase somewhere safe."],
   ["Is it ready for real money?", "No. It is a testnet prototype. Treat every balance in it as test coins."],
 ];
 
+const gnoText =
+  "Gno.land runs smart contracts written in Gno, called realms. Zetora Wallet is built to read a realm call and explain it in plain language before you sign it. Today it runs on the Onyx testnet, with test coins that have no real value.";
+
+const outline = { WebkitTextStroke: "1.5px var(--color-ink)", color: "transparent" };
 const pill = "inline-flex h-14 items-center justify-center rounded-full px-8 text-base font-semibold transition-all hover:opacity-85";
 
-function AppMockup() {
+/* ---------------- motion helpers ---------------- */
+const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function Reveal({ as: Tag = "div", v = "up", delay = 0, className, children, ...rest }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="relative mx-auto w-full max-w-md">
-      <div className="absolute -inset-3 rotate-[4deg] rounded-[2.5rem] bg-gradient-to-br from-[#fb923c] via-[#f97316] to-[#ef4444]" />
-      <div className="lift relative rounded-[2rem] bg-[#0b0b0b] p-5 text-[#f5f5f5] shadow-2xl">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full bg-[#202020] px-4 py-2 text-sm">Account 1 ▾</span>
-          <span className="font-mono text-xs text-[#a3a3a3]">g1rr06…tclm</span>
-        </div>
-        <p className="mt-6 text-5xl font-extrabold tracking-tight">100 GNOT</p>
-        <p className="mt-1 text-sm text-[#a3a3a3]">Onyx testnet</p>
-
-        <div className="mt-6 grid grid-cols-4 gap-2 text-xs">
-          {[[ArrowUpRight, "Send"], [ArrowDownLeft, "Receive"], [Repeat, "Swap"], [Sparkles, "Ask AI"]].map(([Icon, label]) => (
-            <div key={label} className="flex flex-col items-center gap-1.5 rounded-2xl bg-[#171717] py-3">
-              <Icon size={16} className={label === "Ask AI" ? "text-[#f97316]" : ""} />
-              {label}
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-6 space-y-2 text-sm">
-          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-[#f97316] px-3.5 py-2 font-medium text-black">
-            Send 20 GNOT to my friend
-          </div>
-          <div className="max-w-[92%] rounded-2xl rounded-tl-md bg-[#171717] px-3.5 py-2.5 text-xs leading-relaxed">
-            I can open Send with 20 GNOT filled in. You add the address, check the fee and approve.
-          </div>
-        </div>
-      </div>
-      <p className="mt-4 text-center text-[11px] text-muted">Illustration of the experience.</p>
-    </div>
+    <Tag ref={ref} data-v={v} style={{ "--d": `${delay}ms` }} className={cn("reveal", shown && "in", className)} {...rest}>
+      {children}
+    </Tag>
   );
 }
 
-// How far through the section the page has scrolled: 0 at its start, 1 at its end.
-function useScrollProgress(ref, topOffset = 64) {
-  const [p, setP] = useState(0);
+function Words({ text, delay = 0, className }) {
+  return (
+    <span className={className} aria-label={text}>
+      {text.split(" ").map((w, i) => (
+        <span key={i} className="word-mask" aria-hidden="true">
+          <span className="word-in" style={{ "--d": `${delay + i * 90}ms` }}>{w}&nbsp;</span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
+function Typed({ lines }) {
+  const [i, setI] = useState(0);
+  const [n, setN] = useState(0);
+  const [del, setDel] = useState(false);
+  useEffect(() => {
+    if (reduced()) {
+      setN(lines[0].length);
+      return;
+    }
+    const line = lines[i];
+    let t;
+    if (!del && n < line.length) t = setTimeout(() => setN(n + 1), 55);
+    else if (!del) t = setTimeout(() => setDel(true), 1600);
+    else if (n > 0) t = setTimeout(() => setN(n - 1), 25);
+    else {
+      setDel(false);
+      setI((i + 1) % lines.length);
+    }
+    return () => clearTimeout(t);
+  }, [n, del, i, lines]);
+  return <span>{lines[i].slice(0, n)}<span className="caret text-accent">|</span></span>;
+}
+
+function useCountUp(target) {
+  const ref = useRef(null);
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reduced()) {
+      setV(target);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (t) => {
+          const k = Math.min(1, (t - t0) / 1400);
+          setV(Math.round(target * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [target]);
+  return [ref, v];
+}
+
+// 0 -> 1 while an element travels through the viewport
+function useViewProgress(ref) {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      setP(Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))));
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+  return p;
+}
+
+// 0 -> 1 while a tall section scrolls past its pinned (sticky) content
+function useStickyProgress(ref, topOffset = 64) {
+  const [p, setP] = useState(0);
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -110,47 +190,140 @@ function useScrollProgress(ref, topOffset = 64) {
       if (!el) return;
       const r = el.getBoundingClientRect();
       const scrollable = r.height - (window.innerHeight - topOffset);
-      const v = scrollable > 0 ? (topOffset - r.top) / scrollable : 0;
-      setP(Math.min(1, Math.max(0, v)));
+      setP(scrollable > 0 ? Math.min(1, Math.max(0, (topOffset - r.top) / scrollable)) : 0);
     };
-    const onScroll = () => {
+    const on = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [ref, topOffset]);
-
   return p;
+}
+
+/* ---------------- pieces ---------------- */
+function ScrollBar() {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      setP(h > 0 ? window.scrollY / h : 0);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return <div className="fixed left-0 top-0 z-50 h-[3px] w-full origin-left bg-accent" style={{ transform: `scaleX(${p})` }} />;
+}
+
+function Hero() {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    el.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+  return (
+    <section
+      ref={ref}
+      onMouseMove={onMove}
+      className="hero-gradient relative flex min-h-[calc(100dvh-4rem)] items-center overflow-hidden"
+    >
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute -right-24 -top-24" style={{ transform: "translate(calc(var(--mx,0) * -70px), calc(var(--my,0) * -70px))" }}>
+          <div className="float h-[28rem] w-[28rem] rounded-full bg-accent/30 blur-3xl" />
+        </div>
+        <div className="absolute -bottom-32 -left-24" style={{ transform: "translate(calc(var(--mx,0) * 60px), calc(var(--my,0) * 60px))" }}>
+          <div className="float-slow h-[24rem] w-[24rem] rounded-full bg-[#ef4444]/20 blur-3xl" />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-6xl px-4 py-16">
+        <p className="fade-up text-sm font-medium text-accent">Your Wallet. Your AI. Your Control.</p>
+        <h1 className="mt-5 text-[clamp(3.4rem,11vw,9rem)] font-extrabold leading-[0.88] tracking-tighter">
+          <Words text="Meet the wallet you can talk to." delay={120} />
+        </h1>
+        <p className="fade-up mt-8 max-w-xl text-lg text-ink/80" style={{ animationDelay: "900ms" }}>
+          The self-custodial wallet with an AI that explains every balance, fee and permission before you approve.
+        </p>
+        <p className="fade-up mt-6 font-mono text-base text-muted md:text-lg" style={{ animationDelay: "1100ms" }}>
+          <span className="text-accent">&gt; </span>
+          <Typed lines={typed} />
+        </p>
+        <div className="fade-up mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "1300ms" }}>
+          <Link to="/app" className={cn(pill, "bg-ink text-bg")}>Open Dashboard</Link>
+          <Link to="/onboarding" className={cn(pill, "border-2 border-ink text-ink hover:bg-ink hover:text-bg")}>Create wallet</Link>
+        </div>
+        <p className="mt-4 text-xs text-muted">Testnet only. The Chrome Web Store version is not published yet.</p>
+      </div>
+    </section>
+  );
+}
+
+function Marquee({ items, reverse, outlined }) {
+  const row = [...items, ...items];
+  return (
+    <div className="overflow-hidden whitespace-nowrap py-3">
+      <div className={cn("inline-flex", reverse ? "marquee-rev" : "marquee")}>
+        {row.map((t, i) => (
+          <span key={i} className="px-6 text-5xl font-extrabold tracking-tighter md:text-8xl" style={outlined ? outline : undefined}>
+            {t}
+            <span className="px-6 text-accent" style={{ WebkitTextStroke: 0 }}>✦</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Stat({ to, label }) {
+  const [ref, v] = useCountUp(to);
+  return (
+    <div ref={ref} className="text-center">
+      <p className="text-8xl font-extrabold tracking-tighter md:text-9xl">{v}</p>
+      <p className="mx-auto mt-2 max-w-[14rem] text-sm text-muted">{label}</p>
+    </div>
+  );
+}
+
+function FeatureRow({ n, title, text, i }) {
+  return (
+    <Reveal v={i % 2 === 0 ? "left" : "right"} className="relative grid items-baseline gap-3 py-12 md:grid-cols-12 md:gap-8">
+      <div className="line-grow absolute left-0 top-0 h-px w-full bg-ink/25" />
+      <p className="text-6xl font-extrabold md:col-span-2 md:text-8xl" style={outline}>{n}</p>
+      <h3 className="text-3xl font-extrabold leading-tight tracking-tight md:col-span-5 md:text-5xl">{title}</h3>
+      <p className="max-w-md text-muted md:col-span-5">{text}</p>
+    </Reveal>
+  );
 }
 
 function ScrollCircle() {
   const ref = useRef(null);
-  const p = useScrollProgress(ref);
+  const p = useStickyProgress(ref);
   const n = steps.length;
   const gap = 360 / n;
-  const sweep = (n - 1) * gap; // the orbit turns until the last step reaches the top
+  const sweep = (n - 1) * gap;
   const active = Math.round(p * (n - 1));
   const [num, title, text] = steps[active];
   const radius = 41;
 
   return (
     <>
-      <div
-        ref={ref}
-        className="relative hidden md:block"
-        style={{ height: `calc(100dvh - 4rem + ${(n - 1) * 70}vh)` }}
-      >
+      <div ref={ref} className="relative hidden md:block" style={{ height: `calc(100dvh - 4rem + ${(n - 1) * 70}vh)` }}>
         <div className="sticky top-16 flex h-[calc(100dvh-4rem)] flex-col items-center justify-center">
-          <h2 className="text-center text-3xl font-extrabold tracking-tight md:text-4xl">How it works.</h2>
+          <h2 className="text-center text-4xl font-extrabold tracking-tight md:text-5xl">How it works.</h2>
           <p className="mt-1 text-sm text-muted">Keep scrolling. The circle turns through each step.</p>
 
-          <div className="relative mt-4 aspect-square" style={{ width: "min(540px, calc(100dvh - 13rem), 90vw)" }}>
+          <div className="relative mt-4 aspect-square" style={{ width: "min(560px, calc(100dvh - 13rem), 90vw)" }}>
             <div className="absolute inset-[12%] rounded-full border-2 border-dashed border-ink/70" style={{ transform: `rotate(${p * 360}deg)` }} />
             <div className="absolute inset-[3%] rounded-full border-2 border-dashed border-ink/20" style={{ transform: `rotate(${-p * 360}deg)` }} />
 
@@ -163,48 +336,76 @@ function ScrollCircle() {
                   style={{
                     left: `${50 + radius * Math.sin(a)}%`,
                     top: `${50 - radius * Math.cos(a)}%`,
-                    transform: `translate(-50%, -50%) scale(${isActive ? 1.08 : 1})`,
+                    transform: `translate(-50%, -50%) scale(${isActive ? 1.15 : 0.95})`,
+                    transition: "transform 0.3s ease",
                   }}
-                  className={cn(
-                    "absolute w-36 rounded-xl border bg-card p-3 text-center font-mono text-[11px] leading-snug",
-                    isActive ? "border-accent bg-accent/10" : "border-ink/60"
-                  )}
+                  className="absolute w-32 text-center font-mono"
                 >
-                  <span className={cn("mx-auto mb-1.5 grid h-7 w-7 place-items-center rounded-md text-xs font-bold", isActive ? "bg-accent text-black" : "bg-ink text-bg")}>
-                    {sNum}
-                  </span>
-                  {label}
+                  <p className={cn("text-4xl font-extrabold", isActive && "text-accent")} style={isActive ? undefined : outline}>{sNum}</p>
+                  <p className={cn("mt-1 text-[11px] leading-snug", isActive ? "font-semibold text-ink" : "text-muted")}>{label}</p>
                 </div>
               );
             })}
 
             <div className="absolute inset-[25%] flex flex-col items-center justify-center px-2 text-center font-mono">
               <p className="text-[11px] text-accent">STEP {num} OF 0{n}</p>
-              <h3 className="mt-1 text-lg font-bold leading-tight">{title}</h3>
+              <h3 className="mt-1 text-xl font-bold leading-tight">{title}</h3>
               <p className="mt-2 text-xs leading-relaxed text-muted">{text}</p>
-              <div className="mt-3 flex gap-1.5">
-                {steps.map((_, i) => (
-                  <span key={i} className={cn("h-1.5 w-1.5 rounded-full", i === active ? "bg-accent" : "bg-ink/25")} />
-                ))}
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="px-4 md:hidden">
-        <h2 className="text-center text-3xl font-extrabold tracking-tight">How it works.</h2>
-        <div className="mt-6 grid gap-3">
-          {steps.map(([sNum, label, desc]) => (
-            <div key={sNum} className="rounded-xl border border-line bg-card p-4">
-              <p className="font-mono text-xs text-accent">{sNum}</p>
-              <h3 className="mt-1 text-sm font-semibold">{label}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{desc}</p>
-            </div>
-          ))}
-        </div>
+      <div className="space-y-8 px-4 md:hidden">
+        <h2 className="text-center text-4xl font-extrabold tracking-tight">How it works.</h2>
+        {steps.map(([sNum, label, desc]) => (
+          <Reveal key={sNum}>
+            <p className="text-5xl font-extrabold" style={outline}>{sNum}</p>
+            <h3 className="mt-1 text-xl font-bold">{label}</h3>
+            <p className="mt-1 text-sm text-muted">{desc}</p>
+          </Reveal>
+        ))}
       </div>
     </>
+  );
+}
+
+function PromptRows() {
+  const ref = useRef(null);
+  const p = useViewProgress(ref);
+  const x = (p - 0.5) * 700;
+  const row = (items) => [...items, ...items, ...items];
+  const cls = "inline-flex gap-12 whitespace-nowrap text-3xl font-bold tracking-tight md:text-6xl";
+  return (
+    <div ref={ref} className="space-y-6 overflow-hidden py-10">
+      <div className={cls} style={{ transform: `translateX(${-x - 600}px)` }}>
+        {row(promptsA).map((t, i) => <span key={i}>{t} <span className="text-accent">·</span></span>)}
+      </div>
+      <div className={cls} style={{ transform: `translateX(${x - 1200}px)`, ...outline }}>
+        {row(promptsB).map((t, i) => <span key={i}>{t} ·</span>)}
+      </div>
+    </div>
+  );
+}
+
+function ScrollWords({ text }) {
+  const ref = useRef(null);
+  const p = useStickyProgress(ref);
+  const words = text.split(" ");
+  const lit = Math.floor(p * words.length * 1.15);
+  return (
+    <div ref={ref} style={{ height: "230vh" }}>
+      <div className="sticky top-16 flex h-[calc(100dvh-4rem)] items-center">
+        <div className="mx-auto max-w-5xl px-4">
+          <p className="mb-6 text-sm font-medium text-accent">Built on Gno.land</p>
+          <p className="text-3xl font-extrabold leading-[1.15] tracking-tight md:text-6xl">
+            {words.map((w, i) => (
+              <span key={i} className={cn("transition-colors duration-300", i < lit ? "text-ink" : "text-ink/15")}>{w} </span>
+            ))}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -215,79 +416,56 @@ function Faq({ q, a }) {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-medium transition-colors hover:text-accent"
+        className="flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-semibold transition-colors hover:text-accent"
       >
         {q}
-        <ChevronDown size={18} className={cn("shrink-0 text-muted transition-transform", open && "rotate-180")} />
+        <ChevronDown size={20} className={cn("shrink-0 text-muted transition-transform duration-300", open && "rotate-180")} />
       </button>
-      {open && <p className="pb-5 text-sm leading-relaxed text-muted">{a}</p>}
+      <div className={cn("grid transition-[grid-template-rows] duration-300", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+        <div className="overflow-hidden">
+          <p className="max-w-2xl pb-6 text-sm leading-relaxed text-muted">{a}</p>
+        </div>
+      </div>
     </div>
   );
 }
 
+/* ---------------- page ---------------- */
 export default function LandingPage() {
   return (
-    <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 md:py-20 lg:grid-cols-2">
-        <div>
-          <p className="fade-up text-sm font-medium text-accent">Your Wallet. Your AI. Your Control.</p>
-          <h1
-            className="fade-up mt-4 text-[clamp(3.2rem,9vw,6.5rem)] font-extrabold leading-[0.9] tracking-tighter"
-            style={{ animationDelay: "80ms" }}
-          >
-            Meet the wallet you can talk to.
-          </h1>
-          <p className="fade-up mt-6 max-w-lg text-lg text-ink/80" style={{ animationDelay: "160ms" }}>
-            The self-custodial wallet with an AI that explains every balance, fee and permission before you approve.
-          </p>
-          <div className="fade-up mt-9 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
-            <Link to="/app" className={cn(pill, "bg-ink text-bg")}>Open Dashboard</Link>
-            <Link to="/onboarding" className={cn(pill, "border-2 border-ink text-ink hover:bg-ink hover:text-bg")}>Create wallet</Link>
-          </div>
-          <p className="mt-4 text-xs text-muted">Testnet only. The Chrome Web Store version is not published yet.</p>
-        </div>
-        <div className="fade-up" style={{ animationDelay: "200ms" }}>
-          <AppMockup />
-        </div>
+    <div className="overflow-x-clip">
+      <ScrollBar />
+      <Hero />
+
+      <section className="border-y border-line py-6">
+        <Marquee items={marquee} />
+        <Marquee items={marquee} reverse outlined />
       </section>
 
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-center sm:grid-cols-3">
-          {[
-            ["Self-custodial", "Keys encrypted on your device"],
-            ["AI that explains", "It never signs or sends for you"],
-            ["Built on Gno.land", "Running on the Onyx testnet"],
-          ].map(([t, d]) => (
-            <div key={t}>
-              <p className="text-lg font-extrabold tracking-tight">{t}</p>
-              <p className="mt-1 text-sm text-muted">{d}</p>
-            </div>
-          ))}
-        </div>
+      <section className="mx-auto grid max-w-6xl gap-14 px-4 py-24 sm:grid-cols-3">
+        <Reveal v="zoom"><Stat to={24} label="word recovery phrase, shown once and never stored in the clear" /></Reveal>
+        <Reveal v="zoom" delay={120}><Stat to={0} label="keys ever sent to the AI or to our servers" /></Reveal>
+        <Reveal v="zoom" delay={240}><Stat to={4} label="steps from installing to understanding your wallet" /></Reveal>
       </section>
 
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Built around understanding.</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {features.map(([Icon, t, d]) => (
-            <div key={t} className="lift rounded-2xl border border-line bg-card p-6">
-              <Icon size={20} className="text-accent" />
-              <h3 className="mt-4 text-base font-semibold">{t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{d}</p>
-            </div>
+        <Reveal v="blur"><h2 className="text-4xl font-extrabold tracking-tighter md:text-7xl">Built around understanding.</h2></Reveal>
+        <div className="mt-12">
+          {features.map(([t, d], i) => (
+            <FeatureRow key={t} n={`0${i + 1}`} title={t} text={d} i={i} />
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">What you can do.</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {abilities.map(([Icon, t, d]) => (
-            <div key={t} className="lift rounded-2xl border border-line bg-card p-6">
-              <Icon size={20} className="text-accent" />
-              <h3 className="mt-4 text-base font-semibold">{t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{d}</p>
-            </div>
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <Reveal v="blur"><h2 className="text-4xl font-extrabold tracking-tighter md:text-7xl">What you can do.</h2></Reveal>
+        <div className="mt-14 grid gap-x-14 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {abilities.map(([Icon, t, d], i) => (
+            <Reveal key={t} delay={(i % 3) * 120}>
+              <Icon size={26} className="text-accent" />
+              <h3 className="mt-4 text-xl font-bold">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{d}</p>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -296,82 +474,54 @@ export default function LandingPage() {
         <ScrollCircle />
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
-          <div>
-            <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Ask it anything.</h2>
-            <p className="mt-3 max-w-md text-muted">
-              Skip the menus. Ask in plain language and the wallet takes you to the right screen, with the details filled in.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {prompts.map((q) => (
-              <span key={q} className="lift rounded-full border border-line bg-card px-4 py-2 text-sm">{q}</span>
-            ))}
-          </div>
+      <section className="py-20">
+        <div className="mx-auto max-w-6xl px-4">
+          <Reveal v="blur"><h2 className="text-4xl font-extrabold tracking-tighter md:text-7xl">Ask it anything.</h2></Reveal>
+          <Reveal delay={120}><p className="mt-4 max-w-md text-muted">Skip the menus. Ask in plain language and the wallet takes you to the right screen.</p></Reveal>
         </div>
+        <PromptRows />
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Wherever you browse.</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {surfaces.map(([Icon, t, d]) => (
-            <div key={t} className="lift rounded-2xl border border-line bg-card p-6">
-              <Icon size={20} className="text-accent" />
-              <h3 className="mt-4 text-base font-semibold">{t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ScrollWords text={gnoText} />
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="rounded-3xl border border-line bg-card p-8 md:p-12">
-          <Compass size={24} className="text-accent" />
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight md:text-4xl">Built on Gno.land.</h2>
-          <p className="mt-3 max-w-2xl text-muted">
-            Gno.land runs smart contracts written in Gno, called realms. ZetaWallet is designed to read a realm call and
-            explain it in plain language before you sign it. Today it runs on the Onyx testnet, with test coins that
-            have no real value.
-          </p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">What works today.</h2>
-        <p className="mt-2 text-sm text-muted">An honest list. This is a prototype.</p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {status.map(([done, text]) => (
-            <li key={text} className="flex items-start gap-3 rounded-xl border border-line bg-card p-4 text-sm">
-              {done ? (
-                <CircleCheck size={18} className="mt-0.5 shrink-0 text-success" />
-              ) : (
-                <CircleDashed size={18} className="mt-0.5 shrink-0 text-muted" />
-              )}
-              <span>{text}</span>
-            </li>
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <Reveal v="blur"><h2 className="text-4xl font-extrabold tracking-tighter md:text-7xl">What works today.</h2></Reveal>
+        <p className="mt-3 text-sm text-muted">An honest list. This is a prototype.</p>
+        <ul className="mt-10 grid gap-x-14 gap-y-5 sm:grid-cols-2">
+          {status.map(([done, text], i) => (
+            <Reveal as="li" key={text} v="left" delay={i * 80} className="flex items-start gap-3 text-base">
+              {done ? <CircleCheck size={20} className="mt-0.5 shrink-0 text-success" /> : <CircleDashed size={20} className="mt-0.5 shrink-0 text-muted" />}
+              <span className={done ? "" : "text-muted"}>{text}</span>
+            </Reveal>
           ))}
         </ul>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <div className="rounded-3xl bg-ink p-8 text-bg md:p-12">
-          <ShieldCheck size={24} className="text-accent" />
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight md:text-4xl">Security and control stay with you.</h2>
-          <ul className="mt-6 grid gap-3 text-sm opacity-80 sm:grid-cols-2">
-            <li>The AI never signs or sends anything.</li>
-            <li>Your keys and recovery phrase are never shared with the AI.</li>
-            <li>You approve every transaction yourself.</li>
-            <li>Risk labels are observations, never guarantees.</li>
-          </ul>
+      <section className="mx-auto max-w-6xl space-y-6 px-4 py-24">
+        <Reveal v="blur"><p className="text-4xl font-extrabold leading-none tracking-tighter md:text-8xl">The AI <span className="text-accent">never signs.</span></p></Reveal>
+        <Reveal v="blur" delay={100}><p className="text-4xl font-extrabold leading-none tracking-tighter md:text-8xl">Your keys <span className="text-accent">stay with you.</span></p></Reveal>
+        <Reveal v="blur" delay={200}><p className="text-4xl font-extrabold leading-none tracking-tighter md:text-8xl">You <span className="text-accent">approve</span> everything.</p></Reveal>
+        <Reveal v="blur" delay={300}><p className="max-w-xl pt-4 text-muted">Risk labels are observations, never guarantees.</p></Reveal>
+      </section>
+
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20">
+        <Reveal v="blur"><h2 className="text-4xl font-extrabold tracking-tighter md:text-6xl">Questions.</h2></Reveal>
+        <div className="mt-8 border-t border-line">
+          {faqs.map(([q, a]) => <Faq key={q} q={q} a={a} />)}
         </div>
       </section>
 
-      <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-14">
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Questions.</h2>
-        <div className="mt-6 border-t border-line">
-          {faqs.map(([q, a]) => <Faq key={q} q={q} a={a} />)}
-        </div>
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-20 text-center">
+        <Reveal v="zoom">
+          <h2 className="text-5xl font-extrabold leading-[0.95] tracking-tighter md:text-8xl">Ready to talk to your wallet?</h2>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link to="/onboarding" className={cn(pill, "bg-ink text-bg")}>Create wallet</Link>
+            <Link to="/app" className={cn(pill, "border-2 border-ink text-ink hover:bg-ink hover:text-bg")}>Open Dashboard</Link>
+          </div>
+        </Reveal>
+        <Reveal v="up" delay={150}>
+          <p className="mt-20 select-none text-[18vw] font-extrabold leading-none tracking-tighter text-ink/10">Zetora Wallet</p>
+        </Reveal>
       </section>
     </div>
   );

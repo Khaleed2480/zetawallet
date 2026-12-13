@@ -32,7 +32,7 @@ export default function UnlockForm({ onDone }) {
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-accent/10 text-accent">
         <Lock size={22} />
       </div>
-      <h2 className="text-center text-lg font-semibold">Unlock ZetaWallet</h2>
+      <h2 className="text-center text-lg font-semibold">Unlock Zetora Wallet</h2>
       {address && <p className="text-center font-mono text-xs text-muted">{shortAddress(address)}</p>}
       <input
         type="password"
