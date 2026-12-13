@@ -4,12 +4,25 @@ import * as ks from "@/services/wallet/keystore";
 
 const WalletContext = createContext(null);
 
+// DEV ONLY read-only preview of any public address.
+//   Start:  http://localhost:5173/app?viewAs=g1...
+//   Stop:   http://localhost:5173/app?viewAs=off
+// import.meta.env.DEV is false in production builds, so this never runs on Vercel or in the extension.
+function readViewAs() {
+  if (!import.meta.env.DEV) return null;
+  const q = new URLSearchParams(window.location.search).get("viewAs");
+  if (q === "off") sessionStorage.removeItem("zeta-viewAs");
+  else if (q) sessionStorage.setItem("zeta-viewAs", q.toLowerCase());
+  return sessionStorage.getItem("zeta-viewAs");
+}
+
 // status: loading | none (no wallet) | locked | connected (unlocked)
 export function WalletProvider({ children }) {
   const [networks, setNetworks] = useState([]);
   const [network, setNetwork] = useState(null);
   const [status, setStatus] = useState("loading");
   const [address, setAddress] = useState(null);
+  const [viewAs] = useState(readViewAs);
 
   useEffect(() => {
     (async () => {
@@ -47,19 +60,24 @@ export function WalletProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      account: address ? { address, name: "ZetaWallet" } : null,
-      address,
+      account: viewAs
+        ? { address: viewAs, name: "Preview (read-only)" }
+        : address
+        ? { address, name: "ZetaWallet" }
+        : null,
+      address: viewAs ?? address,
+      readOnly: !!viewAs,
       networks,
       network,
       setNetwork,
-      status,
+      status: viewAs && status !== "loading" ? "connected" : status,
       saveWallet,
       unlock,
       lock,
       removeWallet,
-      disconnect: lock, // Settings "Disconnect" now locks the wallet
+      disconnect: lock, // Settings "Disconnect" locks the wallet
     }),
-    [address, networks, network, status, saveWallet, unlock, lock, removeWallet]
+    [viewAs, address, networks, network, status, saveWallet, unlock, lock, removeWallet]
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

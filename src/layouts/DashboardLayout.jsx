@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { NavLink, Link, Outlet, useLocation } from "react-router-dom";
-import { Menu, PanelLeftClose, PanelLeftOpen, Bell, Copy, Check, AppWindow, Sparkles } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen, Bell, Copy, Check, AppWindow, Sparkles, Maximize2 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import NetworkSelector from "@/components/wallet/NetworkSelector";
 import ConnectGate from "@/components/wallet/ConnectGate";
 import { dashboardNav } from "@/lib/nav";
+import { isExtension, openDashboard } from "@/lib/extension";
 import { useWallet } from "@/hooks/useWallet";
 import { shortAddress } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -16,6 +18,9 @@ export default function DashboardLayout() {
   const { pathname } = useLocation();
   const { account, status } = useWallet();
   const address = account?.address ?? "";
+
+  // In the extension, no unlocked wallet means a full-height Create / Import / Unlock screen.
+  if (isExtension && status !== "connected") return <ConnectGate fullScreen />;
 
   const title = dashboardNav.find((n) => (n.end ? pathname === n.to : pathname.startsWith(n.to)))?.label ?? "Overview";
 
@@ -87,7 +92,7 @@ export default function DashboardLayout() {
           ))}
         </nav>
 
-        <div className="border-t border-line p-3">
+        <div className={cn("border-t border-line p-3", isExtension && "hidden")}>
           <Link
             to="/popup"
             className={cn(
@@ -102,18 +107,29 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4 md:px-6">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-line px-4 md:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button onClick={() => setMobileOpen(true)} className="rounded-lg p-1.5 text-muted hover:bg-elevated md:hidden" aria-label="Open menu">
               <Menu size={20} />
             </button>
-            <div>
-              <p className="text-[11px] text-muted">ZetaWallet / {title}</p>
-              <h1 className="text-lg font-semibold leading-tight">{title}</h1>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] text-muted">ZetaWallet / {title}</p>
+              <h1 className="truncate text-lg font-semibold leading-tight">{title}</h1>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <NetworkSelector />
+            {isExtension && (
+              <button
+                onClick={() => openDashboard("/app")}
+                aria-label="Open in full screen"
+                title="Open in full screen"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-card text-muted hover:text-ink lg:hidden"
+              >
+                <Maximize2 size={16} />
+              </button>
+            )}
+            <ThemeToggle />
             <Link to="/app/notifications" className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-card text-muted hover:text-ink" aria-label="Notifications">
               <Bell size={16} />
             </Link>
@@ -125,25 +141,19 @@ export default function DashboardLayout() {
         </header>
 
         <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6">
-          {import.meta.env.MODE === "extension" && status !== "connected" ? (
-            <ConnectGate />
-          ) : (
-            <>
-              {(status === "none" || status === "locked") && (
-                <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
-                  <span>
-                    {status === "locked"
-                      ? "Your wallet is locked. Unlock it to see your data."
-                      : "You're viewing ZetaWallet without a wallet. Pages show empty or sample data."}
-                  </span>
-                  <Link to="/onboarding" className="font-semibold underline">
-                    {status === "locked" ? "Unlock" : "Create a wallet"}
-                  </Link>
-                </div>
-              )}
-              <Outlet />
-            </>
+          {(status === "none" || status === "locked") && (
+            <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
+              <span>
+                {status === "locked"
+                  ? "Your wallet is locked. Unlock it to see your data."
+                  : "You're viewing ZetaWallet without a wallet. Pages show empty or sample data."}
+              </span>
+              <Link to="/onboarding" className="font-semibold underline">
+                {status === "locked" ? "Unlock" : "Create a wallet"}
+              </Link>
+            </div>
           )}
+          <Outlet />
         </main>
       </div>
     </div>

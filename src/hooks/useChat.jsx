@@ -44,7 +44,7 @@ export function ChatProvider({ children }) {
             symbol: t.symbol,
             network: t.network,
             balance: t.balance,
-            price: t.price,
+            price: t.price ?? null,
           })),
         };
         const reply = await sendMessage({ message: clean, history, context });

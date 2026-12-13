@@ -5,8 +5,8 @@ import ErrorNotice from "@/components/ui/ErrorNotice";
 import PortfolioChart from "./PortfolioChart";
 import QuickActions from "./QuickActions";
 import { useTokens, usePortfolio } from "@/hooks/useWalletData";
-import { totalValue } from "@/lib/portfolio";
-import { usd, pct } from "@/lib/format";
+import { totalValue, hasPrices } from "@/lib/portfolio";
+import { usd, num, pct } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export default function BalanceCard() {
@@ -14,7 +14,23 @@ export default function BalanceCard() {
   const tokens = useTokens();
   const history = usePortfolio();
 
-  if (tokens.error) return <Card><ErrorNotice message="Could not read your balance." onRetry={tokens.reload} /></Card>;
+  if (tokens.error) {
+    return (
+      <Card className="p-5 md:p-6">
+        <p className="text-xs text-muted">Balance</p>
+        <p className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">Balance unavailable</p>
+        <p className="mt-2 text-xs text-muted">
+          The balance service could not verify your balance right now. Your funds are not affected.
+        </p>
+        <div className="mt-2">
+          <ErrorNotice message="Could not load your balance." onRetry={tokens.reload} />
+        </div>
+        <div className="border-t border-line pt-5">
+          <QuickActions />
+        </div>
+      </Card>
+    );
+  }
 
   if (tokens.loading || !tokens.data) {
     return (
@@ -26,9 +42,11 @@ export default function BalanceCard() {
     );
   }
 
-  const total = totalValue(tokens.data);
+  const priced = hasPrices(tokens.data);
+  const gnot = tokens.data.find((t) => t.symbol === "GNOT");
   const series = history.data?.[range] ?? [];
-  const hasHistory = series.length > 1;
+  const hasHistory = priced && series.length > 1;
+  const total = totalValue(tokens.data);
   const delta = hasHistory ? total - series[0].value : 0;
   const up = delta >= 0;
 
@@ -36,8 +54,16 @@ export default function BalanceCard() {
     <Card className="p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs text-muted">Total portfolio value</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{usd(total)}</p>
+          <p className="text-xs text-muted">{priced ? "Total portfolio value" : "Balance"}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">
+            {priced ? usd(total) : `${num(gnot?.balance ?? 0)} GNOT`}
+          </p>
+          {!priced && <p className="mt-1 text-xs text-muted">USD value unavailable on the Onyx testnet.</p>}
+          {gnot?.balanceState === "last_verified" && (
+            <p className="mt-1 text-xs text-warning">
+              Last verified{gnot.verifiedAt ? ` ${new Date(gnot.verifiedAt).toLocaleString()}` : ""}
+            </p>
+          )}
           {hasHistory && (
             <p className={cn("mt-1 font-mono text-xs", up ? "text-success" : "text-danger")}>
               {up ? "+" : "-"}{usd(Math.abs(delta))} ({pct((delta / series[0].value) * 100)}) over {range}
@@ -47,7 +73,7 @@ export default function BalanceCard() {
 
         {hasHistory && (
           <div className="flex rounded-lg border border-line bg-surface p-0.5 text-xs">
-            {Object.keys(history.data).map((r) => (
+            {["7D", "30D"].map((r) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
@@ -63,15 +89,13 @@ export default function BalanceCard() {
         )}
       </div>
 
-      <div className="mt-5">
-        {hasHistory ? (
-          <PortfolioChart data={series} />
-        ) : (
-          <div className="grid h-40 place-items-center rounded-xl border border-dashed border-line text-center text-xs text-muted">
-            Portfolio history appears once the backend is connected.
-          </div>
-        )}
-      </div>
+      {hasHistory ? (
+        <div className="mt-5"><PortfolioChart data={series} /></div>
+      ) : (
+        <div className="mt-5 grid h-32 place-items-center rounded-xl border border-dashed border-line text-center text-xs text-muted">
+          Portfolio history is unavailable (no USD pricing yet).
+        </div>
+      )}
 
       <div className="mt-5 border-t border-line pt-5">
         <QuickActions />

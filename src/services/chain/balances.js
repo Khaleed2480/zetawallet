@@ -1,27 +1,44 @@
 import { api, USE_MOCK } from "@/services/api/client";
-import { getNativeBalance, getChainName } from "@/services/wallet/walletProvider";
 
-// TEMPORARY: public price endpoint, no key. Move behind the backend later.
-async function getEthMarket() {
-  try {
-    const r = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd&include_24hr_change=true"
-    );
-    const j = await r.json();
-    return { price: j.ethereum.usd, change: j.ethereum.usd_24h_change ?? 0 };
-  } catch {
-    return { price: 0, change: 0 };
-  }
-}
+export const isGno = (a) => typeof a === "string" && a.startsWith("g1");
 
+const enc = encodeURIComponent;
+
+// When the balance is unavailable (503), the backend may still report the latest
+// incoming transfer it found in the indexer. We keep it so Activity can show it.
+const reportedIncoming = new Map();
+export const getReportedIncoming = (address) => reportedIncoming.get(address) ?? null;
+
+// Backend: GET /wallet/:address/tokens?network=gno
+// availability.balance: "current" | "last_verified" (HTTP 200) | "unavailable" (HTTP 503)
 export async function getTokens(address) {
-  if (!address) return [];
-  if (!USE_MOCK) return api(`/wallet/${address}/tokens`);
+  if (!address || !isGno(address) || USE_MOCK) return [];
+  const a = address.toLowerCase();
 
-  const [balance, market, network] = await Promise.all([
-    getNativeBalance(address),
-    getEthMarket(),
-    getChainName(),
-  ]);
-  return [{ symbol: "ETH", name: "Ethereum", network, balance, price: market.price, change: market.change, color: "#627EEA" }];
+  try {
+    const res = await api(`/wallet/${enc(a)}/tokens?network=gno`);
+    reportedIncoming.delete(a);
+    const state = res.availability?.balance ?? "current";
+    const verifiedAt = res.balance_verified_at ?? res.availability?.balance_verified_at ?? null;
+
+    return (res.tokens ?? []).map((t) => ({
+      symbol: t.symbol,
+      name: t.name,
+      network: "Onyx",
+      balance: parseFloat(t.balance),
+      balanceText: t.balance,
+      decimals: t.decimals,
+      price: t.usd_price ?? null,
+      change: t.price_change_24h_pct ?? null,
+      color: t.color ?? "#F97316",
+      contract: t.contract_address ?? null,
+      balanceState: state, // "current" or "last_verified"
+      verifiedAt: t.balance_verified_at ?? verifiedAt,
+    }));
+  } catch (e) {
+    // 503 = balance unavailable. The JSON body can still carry the latest receipt.
+    const latest = e.body?.indexed_activity?.latest_incoming_transfer;
+    if (latest) reportedIncoming.set(a, latest);
+    throw e; // the screens show "Balance unavailable" with Try again
+  }
 }

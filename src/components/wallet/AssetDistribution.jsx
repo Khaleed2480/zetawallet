@@ -2,6 +2,8 @@ import { tokenValue, totalValue } from "@/lib/portfolio";
 
 export default function AssetDistribution({ tokens }) {
   const total = totalValue(tokens);
+  if (total <= 0) return null; // needs USD prices
+
   const rows = tokens
     .map((t) => ({ ...t, share: (tokenValue(t) / total) * 100 }))
     .sort((a, b) => b.share - a.share);

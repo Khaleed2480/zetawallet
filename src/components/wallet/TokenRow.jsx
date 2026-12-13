@@ -13,6 +13,7 @@ export function TokenLogo({ token, size = 36 }) {
 }
 
 export default function TokenRow({ token }) {
+  const priced = token.price != null;
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <TokenLogo token={token} />
@@ -21,10 +22,12 @@ export default function TokenRow({ token }) {
         <p className="truncate text-xs text-muted">{token.name} · {token.network}</p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-sm font-medium">{usd(tokenValue(token))}</p>
+        <p className="text-sm font-medium">{priced ? usd(tokenValue(token)) : `${num(token.balance)} ${token.symbol}`}</p>
         <p className="font-mono text-xs text-muted">
-          {num(token.balance)} {token.symbol}{" "}
-          <span className={token.change >= 0 ? "text-success" : "text-danger"}>{pct(token.change)}</span>
+          {priced ? `${num(token.balance)} ${token.symbol}` : "USD unavailable"}
+          {token.change != null && (
+            <span className={token.change >= 0 ? "text-success" : "text-danger"}> {pct(token.change)}</span>
+          )}
         </p>
       </div>
     </div>

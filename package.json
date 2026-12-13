@@ -3,11 +3,12 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": {
+    "scripts": {
     "dev": "vite",
     "build": "vite build",
     "build:ext": "vite build --mode extension",
-    "lint": "oxlint",
+    "watch:ext": "vite build --mode extension --watch",
+    "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {

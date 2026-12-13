@@ -59,18 +59,19 @@ function demoReply(message, ctx) {
         text: "I can't see a balance yet. Connect your wallet first, or the balance service hasn't answered.",
       });
     }
-    const total = tokens.reduce((s, t) => s + t.balance * t.price, 0);
+    const priced = tokens.some((t) => t.price != null);
+    const total = tokens.reduce((s, t) => s + t.balance * (t.price ?? 0), 0);
     return reply({
-      text: "Here is what I can read from your connected wallet right now. Only native balances are available until the backend is connected.",
+      text: "Here is what I can read from your connected wallet right now.",
       card: {
         type: "wallet",
         title: "Wallet balance",
         rows: [
           ...tokens.map((t) => ({
             label: `${t.symbol} · ${t.network}`,
-            value: `${num(t.balance)} (${usd(t.balance * t.price)})`,
+            value: t.price != null ? `${num(t.balance)} (${usd(t.balance * t.price)})` : num(t.balance),
           })),
-          { label: "Total", value: usd(total) },
+          ...(priced ? [{ label: "Total", value: usd(total) }] : []),
         ],
       },
       actions: [{ type: "OPEN_ASSETS", label: "Open My Assets" }],

@@ -1,20 +1,26 @@
 import { Link, Outlet } from "react-router-dom";
 import Logo from "@/components/ui/Logo";
-import Button from "@/components/ui/Button";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 export default function MarketingLayout() {
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-20 border-b border-line bg-bg/80 backdrop-blur">
+      <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/"><Logo /></Link>
-          <nav className="hidden gap-6 text-sm text-muted md:flex">
-            <a href="#features" className="hover:text-ink">Features</a>
-            <a href="#how" className="hover:text-ink">How it works</a>
-            <a href="#faq" className="hover:text-ink">FAQ</a>
+          <nav className="hidden gap-7 text-sm text-muted md:flex">
+            <a href="#features" className="transition-colors hover:text-ink">Features</a>
+            <a href="#how" className="transition-colors hover:text-ink">How it works</a>
+            <a href="#faq" className="transition-colors hover:text-ink">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Button as={Link} to="/app" size="sm">Open Dashboard</Button>
+            <ThemeToggle />
+            <Link
+              to="/app"
+              className="inline-flex h-10 items-center rounded-full bg-ink px-5 text-sm font-semibold text-bg transition-opacity hover:opacity-85"
+            >
+              Open Dashboard
+            </Link>
           </div>
         </div>
       </header>

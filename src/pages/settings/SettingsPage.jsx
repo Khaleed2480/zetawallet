@@ -7,6 +7,7 @@ import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import { useWallet } from "@/hooks/useWallet";
 import { useSettings } from "@/hooks/useSettings";
 import { cn } from "@/lib/cn";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 function Section({ title, children }) {
   return (
@@ -101,12 +102,12 @@ export default function SettingsPage() {
         <Toggle label="AI observations" checked={settings.aiNotifications} onChange={(v) => set("aiNotifications", v)} />
       </Section>
 
-      <Section title="Appearance">
-        <div className="flex items-center justify-between gap-3 py-1 text-sm">
-          <span>Theme</span>
-          <span className="text-xs text-muted">Dark (only theme for now)</span>
-        </div>
-      </Section>
+         <Section title="Appearance">
+            <div className="flex items-center justify-between gap-3 py-1 text-sm">
+               <span>Light or dark theme</span>
+               <ThemeToggle />
+            </div>
+        </Section>
 
       <Section title="Profile and connected apps">
         <p className="py-1 text-xs text-muted">

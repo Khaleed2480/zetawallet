@@ -1,15 +1,13 @@
-import { api, USE_MOCK } from "@/services/api/client";
+import { apiRaw, USE_MOCK } from "@/services/api/client";
 
-// REAL (Gno dev / backend): GET /gno/network
-//   -> { name, rpc, chainId, status: "connected" | "unreachable", latestBlock }
+// Backend: GET /gno/network. Returns a body on 200 and on 503 (unreachable).
 export async function getNetworkInfo() {
-  if (USE_MOCK) return null; // nothing connected yet
-  return api("/gno/network");
+  if (USE_MOCK) return null;
+  const { data } = await apiRaw("/gno/network");
+  return data;
 }
 
-// REAL: GET /gno/realms
-//   -> [{ path, name, description, verified, functions: [], calls24h }]
+// No realms endpoint exists in the backend guide yet. Keep the sample preview.
 export async function getRealms() {
-  if (USE_MOCK) return [];
-  return api("/gno/realms");
+  return [];
 }
