@@ -1,12 +1,19 @@
-import { useState } from "react";
-import { Copy, Check, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { Copy, Check } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { useWallet } from "@/hooks/useWallet";
 
 export default function ReceivePanel() {
-  const { address, network } = useWallet();
+  const { address } = useWallet();
   const [copied, setCopied] = useState(false);
+  const [qr, setQr] = useState("");
+
+  useEffect(() => {
+    if (!address) return;
+    QRCode.toDataURL(address, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(""));
+  }, [address]);
 
   const copy = async () => {
     try {
@@ -18,17 +25,23 @@ export default function ReceivePanel() {
     }
   };
 
+  if (!address) {
+    return <Card className="p-6 text-center text-sm text-muted">Create or unlock a wallet to see your address.</Card>;
+  }
+
   return (
     <Card className="space-y-4 p-5">
       <div>
-        <h2 className="text-base font-semibold">Receive</h2>
-        <p className="text-xs text-muted">Share your address to receive funds on {network?.name ?? "this network"}.</p>
+        <h2 className="text-base font-semibold">Receive GNOT</h2>
+        <p className="text-xs text-muted">Share this address to receive test GNOT on the Onyx testnet.</p>
       </div>
 
-      <div className="mx-auto grid aspect-square w-full max-w-[200px] place-items-center rounded-2xl border border-dashed border-line bg-surface p-4 text-center text-xs text-muted">
-        QR code placeholder
-        <br />
-        (generated once wired up)
+      <div className="mx-auto w-full max-w-[220px] rounded-2xl bg-white p-3">
+        {qr ? (
+          <img src={qr} alt={`QR code for ${address}`} className="w-full" />
+        ) : (
+          <div className="aspect-square animate-pulse rounded-lg bg-neutral-200" />
+        )}
       </div>
 
       <p className="break-all rounded-xl bg-surface p-3 text-center font-mono text-xs">{address}</p>
@@ -38,13 +51,7 @@ export default function ReceivePanel() {
         {copied ? "Copied" : "Copy address"}
       </Button>
 
-      <div className="flex gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-        <TriangleAlert size={14} className="mt-0.5 shrink-0" />
-        <p>
-          Only send assets that {network?.name ?? "this network"} supports to this address. Sending from an
-          unsupported network can mean permanent loss.
-        </p>
-      </div>
+      <p className="text-center text-[11px] text-muted">Testnet only. These coins have no real value.</p>
     </Card>
   );
 }

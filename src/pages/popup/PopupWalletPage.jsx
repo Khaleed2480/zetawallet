@@ -43,7 +43,7 @@ export default function PopupWalletPage() {
             <p className="text-3xl font-semibold tracking-tight">
               {priced ? usd(totalValue(list)) : `${num(gnot?.balance ?? 0)} GNOT`}
             </p>
-            {!priced && <p className="mt-1 text-xs text-muted">USD value unavailable on the testnet.</p>}
+          
             {priced && series.length > 1 && (
               <div className="mt-3">
                 <PortfolioChart data={series} height={56} showLabels={false} />

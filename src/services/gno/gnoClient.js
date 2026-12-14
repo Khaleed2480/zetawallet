@@ -1,4 +1,4 @@
-import { apiRaw, USE_MOCK } from "@/services/api/client";
+import { api, apiRaw, USE_MOCK } from "@/services/api/client";
 
 // Backend: GET /gno/network. Returns a body on 200 and on 503 (unreachable).
 export async function getNetworkInfo() {
@@ -7,7 +7,9 @@ export async function getNetworkInfo() {
   return data;
 }
 
-// No realms endpoint exists in the backend guide yet. Keep the sample preview.
+// Backend: GET /gno/realms?network=gno  ->  { realms: [{ path, name, description, verified, functions, calls24h }] }
 export async function getRealms() {
-  return [];
+  if (USE_MOCK) return [];
+  const res = await api("/gno/realms?network=gno");
+  return res.realms ?? [];
 }

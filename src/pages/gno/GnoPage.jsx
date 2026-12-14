@@ -114,7 +114,9 @@ export default function GnoPage() {
                 Functions: {r.functions.join(" · ")}
               </p>
               <div className="mt-4 flex flex-1 items-end justify-between gap-2">
-                <span className="text-[11px] text-muted">{r.calls24h} calls (24h)</span>
+                 <span className="text-[11px] text-muted">
+                  {r.calls24h == null ? "Calls unavailable" : `${r.calls24h} calls (24h)`}
+                </span>
                 <Button size="sm" variant="secondary" onClick={() => ask(`Explain what the Gno realm ${r.path} does and what to check before calling it`)}>
                   <Sparkles size={13} /> Ask AI
                 </Button>

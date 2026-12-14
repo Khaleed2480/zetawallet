@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles, Copy, Check, RotateCw } from "lucide-react";
 import ActionChip from "./ActionChip";
+import Markdown from "./Markdown";
 import { cn } from "@/lib/cn";
 
 export default function ChatMessage({ message, onRetry }) {
@@ -38,18 +39,18 @@ export default function ChatMessage({ message, onRetry }) {
             message.error ? "border-danger/40" : "border-line"
           )}
         >
-          <p>{message.text}</p>
+          <Markdown text={message.text} />
 
-          {message.card?.type === "wallet" && (
+          {message.card?.rows?.length > 0 && (
             <div className="mt-3 rounded-xl border border-line bg-surface p-3">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                {message.card.title}
-              </p>
+              {message.card.title && (
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{message.card.title}</p>
+              )}
               <dl className="space-y-1.5 text-xs">
-                {message.card.rows.map((r) => (
-                  <div key={r.label} className="flex justify-between gap-3">
+                {message.card.rows.map((r, i) => (
+                  <div key={`${r.label}-${i}`} className="flex justify-between gap-3">
                     <dt className="text-muted">{r.label}</dt>
-                    <dd className="font-mono">{r.value}</dd>
+                    <dd className="break-all text-right font-mono">{r.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -58,9 +59,7 @@ export default function ChatMessage({ message, onRetry }) {
 
           {message.actions?.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {message.actions.map((a, i) => (
-                <ActionChip key={i} action={a} />
-              ))}
+              {message.actions.map((a, i) => <ActionChip key={i} action={a} />)}
             </div>
           )}
         </div>
@@ -73,10 +72,7 @@ export default function ChatMessage({ message, onRetry }) {
             </button>
           )}
           {message.error && message.retryText && (
-            <button
-              onClick={() => onRetry(message.retryText)}
-              className="flex items-center gap-1 text-danger hover:underline"
-            >
+            <button onClick={() => onRetry(message.retryText)} className="flex items-center gap-1 text-danger hover:underline">
               <RotateCw size={11} /> Try again
             </button>
           )}

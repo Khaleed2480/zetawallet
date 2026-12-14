@@ -2,11 +2,11 @@ import { useState } from "react";
 import Card from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import ErrorNotice from "@/components/ui/ErrorNotice";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import PortfolioChart from "./PortfolioChart";
 import QuickActions from "./QuickActions";
 import { useTokens, usePortfolio } from "@/hooks/useWalletData";
 import { totalValue, hasPrices } from "@/lib/portfolio";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usd, num, pct } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -21,14 +21,11 @@ export default function BalanceCard() {
       <Card className="p-5 md:p-6">
         <p className="text-xs text-muted">Balance</p>
         <p className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">Balance unavailable</p>
-        <p className="mt-2 text-xs text-muted">
-          The balance service could not verify your balance right now. Your funds are not affected.
-        </p>
         <div className="mt-2">
           <ErrorNotice message="Could not load your balance." onRetry={tokens.reload} />
         </div>
         <div className="border-t border-line pt-5">
-        <QuickActions compact={narrow} />
+          <QuickActions compact={narrow} />
         </div>
       </Card>
     );
@@ -39,7 +36,6 @@ export default function BalanceCard() {
       <Card className="space-y-4 p-6">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-10 w-56" />
-        <Skeleton className="h-40 w-full" />
       </Card>
     );
   }
@@ -60,7 +56,6 @@ export default function BalanceCard() {
           <p className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">
             {priced ? usd(total) : `${num(gnot?.balance ?? 0)} GNOT`}
           </p>
-          {!priced && <p className="mt-1 text-xs text-muted">USD value unavailable on the Onyx testnet.</p>}
           {gnot?.balanceState === "last_verified" && (
             <p className="mt-1 text-xs text-warning">
               Last verified{gnot.verifiedAt ? ` ${new Date(gnot.verifiedAt).toLocaleString()}` : ""}
@@ -79,10 +74,7 @@ export default function BalanceCard() {
               <button
                 key={r}
                 onClick={() => setRange(r)}
-                className={cn(
-                  "rounded-md px-3 py-1 font-medium transition-colors",
-                  range === r ? "bg-accent text-black" : "text-muted hover:text-ink"
-                )}
+                className={cn("rounded-md px-3 py-1 font-medium transition-colors", range === r ? "bg-accent text-black" : "text-muted hover:text-ink")}
               >
                 {r}
               </button>
@@ -91,16 +83,10 @@ export default function BalanceCard() {
         )}
       </div>
 
-      {hasHistory ? (
-        <div className="mt-5"><PortfolioChart data={series} /></div>
-      ) : (
-        <div className="mt-5 grid h-32 place-items-center rounded-xl border border-dashed border-line text-center text-xs text-muted">
-          Portfolio history is unavailable (no USD pricing yet).
-        </div>
-      )}
+      {hasHistory && <div className="mt-5"><PortfolioChart data={series} /></div>}
 
       <div className="mt-5 border-t border-line pt-5">
-        <QuickActions />
+        <QuickActions compact={narrow} />
       </div>
     </Card>
   );

@@ -56,7 +56,9 @@ export function ChatProvider({ children }) {
           role: "ai",
           error: true,
           retryText: clean,
-          text: "I couldn't get an answer just now. Please try again.",
+          text: e?.status === 429
+            ? "The AI is busy. Wait a few seconds and try again."
+            : "I couldn't get an answer just now. Please try again.",
         });
       } finally {
         setLoading(false);
