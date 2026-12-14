@@ -1,5 +1,5 @@
 import { api, USE_MOCK } from "@/services/api/client";
-import { isGno, getReportedIncoming } from "./balances";
+import { isGno, getTokens, getReportedIncoming } from "./balances";
 
 function ago(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -35,10 +35,9 @@ export async function getTransactions(address) {
   if (!address || !isGno(address) || USE_MOCK) return [];
   const me = address.toLowerCase();
 
-  let rows = [];
   try {
     const res = await api(`/wallet/${encodeURIComponent(me)}/transactions?network=gno`);
-    rows = (res.transactions ?? []).map((t) => {
+    const rows = (res.transactions ?? []).map((t) => {
       const sent = t.sender === me;
       const amount = `${t.token.amount} ${t.token.symbol}`;
       return {
@@ -56,13 +55,16 @@ export async function getTransactions(address) {
         contract: "Native bank transfer",
       };
     });
+    if (rows.length > 0) return rows;
   } catch (e) {
+    // fall through: the balance call's 503 body can still carry the latest receipt
+    await getTokens(me).catch(() => {});
     const reported = getReportedIncoming(me);
-    if (!reported) throw e;
-    return [receiptRow(reported, me)];
+    if (reported) return [receiptRow(reported, me)];
+    throw e;
   }
 
+  await getTokens(me).catch(() => {});
   const reported = getReportedIncoming(me);
-  if (rows.length === 0 && reported) return [receiptRow(reported, me)];
-  return rows;
+  return reported ? [receiptRow(reported, me)] : [];
 }

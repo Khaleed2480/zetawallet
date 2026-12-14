@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => {
       build: {
         outDir: "dist-extension",
         emptyOutDir: true,
+        sourcemap: true,
         rollupOptions: {
           input: {
             popup: path.resolve(import.meta.dirname, "popup.html"),
