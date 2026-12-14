@@ -33,13 +33,15 @@ const abilities = [
 const promptsA = ["What's my balance?", "Explain my last transaction", "What is a gas fee?", "How do I send crypto?"];
 const promptsB = ["What does approving a contract do?", "What is a realm on Gno.land?", "Show my recent activity", "Is this address new to me?"];
 
+// state: "done" | "progress" | "later"
 const status = [
-  [true, "Create or import a wallet on your device"],
-  [true, "GNOT balance and activity on the Onyx testnet"],
-  [true, "Receive, transaction history and the learning centre"],
-  [false, "Sending GNOT from the wallet (in progress)"],
-  [false, "Live AI answers. The chat gives labelled demo replies for now."],
-  [false, "Swaps and token approvals"],
+  ["done", "Create or import a wallet on your device"],
+  ["done", "GNOT balance and transaction history on the Onyx testnet"],
+  ["done", "Send and receive GNOT, with a QR code for your address"],
+  ["done", "AI assistant that answers questions about your wallet, fees and Gno.land"],
+  ["done", "Gno.land realm explorer and the learning centre"],
+  ["progress", "Chat with your wallet over iMessage"],
+  ["later", "Swaps and token approvals on Gno.land"],
 ];
 
 // [short label for the wheel, question, answer]
