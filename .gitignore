@@ -30,3 +30,8 @@ dist-extension
 !.env.example
 *.pem
 *.key
+
+# Django development
+.venv/
+__pycache__/
+*.pyc
