@@ -58,7 +58,7 @@ export default function CreateWalletPage() {
         <Button className="w-full" size="lg" disabled={password.length < 8 || password !== confirm} onClick={() => setStep("phrase")}>
           Continue
         </Button>
-        <p className="text-center text-[11px] text-warning">Testnet only. Do not use with real funds.</p>
+        <p className="text-center text-[11px] text-warning">New software, not audited. Keep only small amounts in it.</p>
       </Card>
     );
   }

@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FlaskConical, TriangleAlert, ShieldCheck, Network } from "lucide-react";
+import { TriangleAlert, ShieldCheck, Network } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import RiskIndicator from "@/components/ui/RiskIndicator";
 import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
+import NoWallet from "@/components/wallet/NoWallet";
 import { useAlerts } from "@/hooks/useWalletData";
 import { useApprovals } from "@/hooks/useApprovals";
 import { useWallet } from "@/hooks/useWallet";
-import { sampleAlerts, sampleApprovals, sampleActivity } from "@/data/mock/sampleSecurity";
-import { USE_MOCK } from "@/services/api/client";
 import { asArray } from "@/lib/arrays";
 import { cn } from "@/lib/cn";
 
@@ -28,53 +27,26 @@ export default function SecurityPage() {
   const alerts = useAlerts();
   const approvals = useApprovals();
   const { network } = useWallet();
-  const [useSample, setUseSample] = useState(false);
   const [dismissed, setDismissed] = useState([]);
 
   if (alerts.loading || approvals.loading) return <Card><RowSkeletons rows={3} /></Card>;
+  if (alerts.noWallet) return <NoWallet message="Security checks run once you have a wallet." />;
   if (alerts.error) return <Card><ErrorNotice onRetry={alerts.reload} /></Card>;
 
   const realAlerts = asArray(alerts.data);
   const realApprovals = asArray(approvals.data);
-  const isSample = realAlerts.length === 0 && realApprovals.length === 0 && useSample;
 
-  const alertList = (isSample ? sampleAlerts : realAlerts).filter((a) => !dismissed.includes(a.id));
-  const approvalList = isSample ? sampleApprovals : realApprovals;
-
+  const alertList = realAlerts.filter((a) => !dismissed.includes(a.id));
+  
   const active = alertList.filter((a) => a.level !== "low").length;
-  const unlimited = approvalList.filter((a) => a.unlimited).length;
-
-  if (!isSample && realAlerts.length === 0 && realApprovals.length === 0) {
-    return (
-      <Card className="mx-auto max-w-md p-8 text-center">
-        <h2 className="text-lg font-semibold">No security observations</h2>
-        <p className="mt-2 text-sm text-muted">
-          {USE_MOCK
-            ? "Security observations appear once the backend is connected."
-            : "No failed transfers or risky permissions were found for this wallet in the checked window."}
-        </p>
-        {USE_MOCK && (
-          <Button onClick={() => setUseSample(true)} variant="secondary" className="mt-5 w-full">
-            <FlaskConical size={15} /> Preview with sample data
-          </Button>
-        )}
-      </Card>
-    );
-  }
+  const unlimited = realApprovals.filter((a) => a.unlimited).length;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4">
-      {isSample && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
-          <span>Sample data. These are not real alerts for your wallet.</span>
-          <button onClick={() => { setUseSample(false); setDismissed([]); }} className="font-semibold underline">Hide sample</button>
-        </div>
-      )}
-
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Active alerts" value={active} note={active ? "Review recommended" : "Nothing needs review"} icon={TriangleAlert} tone={active ? "text-warning" : "text-success"} />
         <Stat label="Unlimited allowances" value={unlimited} note="Contracts that can spend all of a token" icon={ShieldCheck} tone={unlimited ? "text-danger" : "text-success"} />
-        <Stat label="Network" value={network ? "Onyx" : "—"} note={network?.name ?? "No network selected"} icon={Network} />
+        <Stat label="Network" value={network.isMainnet ? "Mainnet" : "Testnet"} note={network.name} icon={Network} />
       </div>
 
       <Card>
@@ -104,22 +76,6 @@ export default function SecurityPage() {
         <p className="border-t border-line px-4 py-3 text-[11px] text-muted">
           These are observations, not guarantees. No result means a transaction or contract is guaranteed safe.
         </p>
-      </Card>
-
-      <Card>
-        <h2 className="p-4 text-sm font-semibold">Recent security activity</h2>
-        <div className="divide-y divide-line border-t border-line">
-          {isSample ? (
-            sampleActivity.map((a) => (
-              <div key={a.id} className="flex justify-between gap-4 px-4 py-3 text-xs">
-                <span className="min-w-0">{a.text}</span>
-                <span className="shrink-0 text-muted">{a.time}</span>
-              </div>
-            ))
-          ) : (
-            <p className="p-6 text-center text-xs text-muted">Security activity appears once the backend provides it.</p>
-          )}
-        </div>
       </Card>
     </div>
   );

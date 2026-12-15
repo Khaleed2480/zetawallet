@@ -7,6 +7,7 @@ import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import { useWallet } from "@/hooks/useWallet";
 import { useSettings } from "@/hooks/useSettings";
 import { cn } from "@/lib/cn";
+import ConnectedSites from "@/components/wallet/ConnectedSites";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
 function Section({ title, children }) {
@@ -60,8 +61,8 @@ export default function SettingsPage() {
       <Section title="Wallet">
         <div className="space-y-3 py-1">
           <div className="flex justify-between gap-4 text-sm">
-            <span className="text-muted">Connected with</span>
-            <span>{account?.name ?? "—"}</span>
+            <span className="text-muted">Wallet</span>
+            <span>{account?.name ?? "None"}</span>
           </div>
           <div className="flex items-center justify-between gap-3">
             <span className="min-w-0 break-all font-mono text-xs">{address}</span>
@@ -86,14 +87,7 @@ export default function SettingsPage() {
             )}
           </div>
         ))}
-        <p className="pt-3 text-[11px] text-muted">
-          This sets which network Zetora Wallet displays. Switch the network in your wallet app too, because the wallet decides which chain a transaction uses.
-        </p>
-      </Section>
-
-      <Section title="Security preferences">
-        <Toggle label="Explain before approving" hint="Show a plain-language review when a site asks for a signature (needs the extension build)." checked={settings.interceptSignatures} onChange={(v) => set("interceptSignatures", v)} />
-        <Toggle label="Flag unlimited token approvals" hint="Highlight allowances with no spending cap." checked={settings.flagUnlimited} onChange={(v) => set("flagUnlimited", v)} />
+        <p className="pt-3 text-[11px] text-muted">Mainnet uses real GNOT. Testnet coins have no real value.</p>
       </Section>
 
       <Section title="Notifications">
@@ -109,25 +103,20 @@ export default function SettingsPage() {
             </div>
         </Section>
 
-      <Section title="Profile and connected apps">
-        <p className="py-1 text-xs text-muted">
-          Not available yet. Profile, social sign-in and connected sites arrive with the onboarding and extension build.
-        </p>
+      <Section title="Connected sites">
+        <ConnectedSites />
       </Section>
 
       <Card className="border-danger/30 p-5">
-        <h2 className="text-sm font-semibold text-danger">Disconnect</h2>
-        <p className="mt-1 text-xs text-muted">
-          This clears Zetora Wallet's session in this tab. Your wallet app may still list this site as connected. Remove it
-          under Permissions in MetaMask to fully disconnect.
-        </p>
-        <Button variant="danger" size="sm" className="mt-3" onClick={() => setConfirm(true)}>Disconnect wallet</Button>
+        <h2 className="text-sm font-semibold text-danger">Lock wallet</h2>
+        <p className="mt-1 text-xs text-muted">You need your password to open it again. It also locks by itself after 15 idle minutes.</p>
+        <Button variant="danger" size="sm" className="mt-3" onClick={() => setConfirm(true)}>Lock now</Button>
       </Card>
 
       <ConfirmationModal
         open={confirm}
-        title="Disconnect wallet?"
-        confirmLabel="Disconnect"
+        title="Lock your wallet?"
+        confirmLabel="Lock"
         danger
         onCancel={() => setConfirm(false)}
         onConfirm={async () => {
@@ -136,7 +125,7 @@ export default function SettingsPage() {
           navigate("/app");
         }}
       >
-        <p>Zetora Wallet will forget this account until you connect again. No funds are affected.</p>
+        <p>Your wallet stays on this device. No funds are affected.</p>
       </ConfirmationModal>
     </div>
   );

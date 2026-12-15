@@ -64,10 +64,10 @@ export default function GnoPage() {
 
         <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-4">
           {[
-            ["Network", info?.name ?? "—"],
-            ["RPC", info?.rpc ?? "—"],
-            ["Chain ID", info?.chainId ?? "—"],
-            ["Latest block", info?.latestBlock ?? "—"],
+            ["Network", info?.name ?? "Unknown"],
+            ["RPC", info?.rpc ?? "Unknown"],
+            ["Chain ID", info?.chainId ?? "Unknown"],
+            ["Latest block", info?.latestBlock ?? "Unknown"],
           ].map(([k, v]) => (
             <div key={k} className="min-w-0 rounded-xl bg-surface p-3">
               <dt className="text-muted">{k}</dt>
@@ -85,7 +85,7 @@ export default function GnoPage() {
           ))}
         </ul>
         <p className="mt-3 text-[11px] text-muted">
-          Calling realms from the wallet is not built yet. Sending GNOT is.
+          Swaps run on GnoSwap. Other apps can connect through the browser extension.
         </p>
       </Card>
 

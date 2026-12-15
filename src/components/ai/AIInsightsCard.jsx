@@ -8,17 +8,16 @@ import ErrorNotice from "@/components/ui/ErrorNotice";
 import { useAlerts } from "@/hooks/useWalletData";
 
 export default function AIInsightsCard() {
-  const { data: alerts, loading, error, reload } = useAlerts();
+  const { data: alerts, loading, error, noWallet, reload } = useAlerts();
 
   return (
     <Card className="flex flex-col p-5">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Sparkles size={15} className="text-accent" /> AI Wallet Insights
+          <Sparkles size={15} className="text-accent" /> What needs attention
         </h2>
         <Link to="/app/security" className="text-xs text-accent hover:underline">Security Centre</Link>
       </div>
-      <p className="mt-1 text-[11px] text-muted">Demo insights · AI integration not connected yet</p>
 
       <div className="mt-4 flex-1 divide-y divide-line">
         {loading && (
@@ -28,8 +27,10 @@ export default function AIInsightsCard() {
             <Skeleton className="h-4 w-3/4" />
           </div>
         )}
+        {noWallet && <p className="text-sm text-muted">Insights appear once you have a wallet.</p>}
         {error && <ErrorNotice onRetry={reload} />}
-        {alerts?.map((a) => (
+        {alerts?.length === 0 && <p className="text-sm text-muted">Nothing needs your attention. Every transaction is checked before you approve it.</p>}
+        {alerts?.slice(0, 2).map((a) => (
           <div key={a.id} className="py-3 first:pt-0">
             <RiskIndicator level={a.level} />
             <p className="mt-2 text-sm font-medium">{a.title}</p>

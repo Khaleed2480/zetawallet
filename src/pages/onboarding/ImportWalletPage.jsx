@@ -59,7 +59,7 @@ export default function ImportWalletPage() {
       <Button className="w-full" size="lg" disabled={busy || password.length < 8 || !phrase.trim()} onClick={submit}>
         {busy ? "Importing…" : "Import wallet"}
       </Button>
-      <p className="text-center text-[11px] text-warning">Testnet only. Do not use with real funds.</p>
+      <p className="text-center text-[11px] text-warning">New software, not audited. Keep only small amounts in it.</p>
     </Card>
   );
 }

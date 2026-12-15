@@ -1,0 +1,63 @@
+/* Pinned scroll scenes need room. Small screens get a plain list instead. */
+.pinned-stage { display: none; position: relative; }
+@media (min-width: 768px) and (min-height: 600px) {
+  .pinned-stage { display: block; }
+  .pinned-fallback { display: none; }
+}
+
+.outline-number { color: transparent; -webkit-text-stroke: 1.5px var(--color-ink); }
+
+.wheel { position: relative; width: min(calc(100dvh - 7rem), 780px, 90vw); aspect-ratio: 1; }
+.wheel-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transform: scale(0.72);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wheel.in .wheel-svg { opacity: 1; transform: none; }
+.wheel-svg circle { fill: none; }
+.wheel-svg .wheel-fill { fill: var(--color-card); }
+.wheel-ring { transform-origin: 50px 50px; transition: transform 0.12s linear; }
+.wheel-track { stroke: color-mix(in srgb, var(--color-ink) 25%, transparent); stroke-width: 0.5; stroke-dasharray: 1.4 1.4; }
+.wheel-inner { stroke: var(--color-ink); stroke-width: 0.35; stroke-dasharray: 3 1.2; }
+.wheel-arc { stroke: var(--color-accent); stroke-width: 1.1; stroke-dasharray: 1.4 1.4; }
+.wheel-mask { stroke: #fff; stroke-width: 3; transform: rotate(-90deg); transform-origin: 50px 50px; transition: stroke-dasharray 0.25s linear; }
+
+.wheel-node {
+  position: absolute; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: 140px; padding: 10px 8px; border-radius: 16px;
+  border: 1px solid var(--color-line); background: var(--color-card); color: var(--color-ink);
+  font-size: 13px; font-weight: 600; line-height: 1.3; text-align: center; cursor: pointer;
+  opacity: 0; transition: box-shadow 0.25s, border-color 0.25s;
+}
+.wheel.in .wheel-node { animation: wheel-pop 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.wheel-node:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.wheel-node.active { border-color: var(--color-accent); box-shadow: 4px 4px 0 var(--color-accent); z-index: 1; }
+html[data-theme="dark"] .wheel-node.active {
+  box-shadow: 4px 4px 0 var(--color-accent), 0 0 36px rgb(255 138 61 / 0.4);
+}
+html[data-theme="dark"] .wheel-node.done .wheel-n { color: #000; }
+.wheel-n {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: var(--color-ink); color: var(--color-bg); font-weight: 800;
+  font-variant-numeric: tabular-nums; transition: background-color 0.25s, transform 0.3s;
+}
+.wheel-node.done .wheel-n { background: var(--color-success); }
+.wheel-node.active .wheel-n { background: var(--color-accent); color: #000; transform: scale(1.12); }
+
+.wheel-center { position: absolute; left: 50%; top: 50%; width: 46%; transform: translate(-50%, -50%); text-align: center; opacity: 0; }
+.wheel.in .wheel-center { animation: wheel-center 0.35s ease-out both; }
+
+@keyframes wheel-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+@keyframes wheel-center {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-svg, .wheel-ring, .wheel-mask, .wheel-node, .wheel-n { transition: none; }
+  .wheel.in .wheel-node, .wheel.in .wheel-center { animation: none; opacity: 1; }
+}

@@ -19,7 +19,7 @@ export default function TokenRow({ token }) {
       <TokenLogo token={token} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{token.symbol}</p>
-        <p className="truncate text-xs text-muted">{token.name} · {token.network}</p>
+        <p className="truncate text-xs text-muted">{token.name}</p>
       </div>
       <div className="shrink-0 text-right">
         <p className="text-sm font-medium">{priced ? usd(tokenValue(token)) : `${num(token.balance)} ${token.symbol}`}</p>

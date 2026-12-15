@@ -6,6 +6,7 @@ import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
 import TransactionRow from "@/components/transactions/TransactionRow";
 import TransactionDetails from "@/components/transactions/TransactionDetails";
+import NoWallet from "@/components/wallet/NoWallet";
 import { useTransactions } from "@/hooks/useWalletData";
 import { USE_MOCK } from "@/services/api/client";
 import { sampleTransactions } from "@/data/mock/sampleTransactions";
@@ -59,6 +60,7 @@ export default function TransactionsPage() {
   const selected = all.find((t) => t.id === selectedId) ?? null;
 
   if (txs.loading) return <Card><RowSkeletons rows={5} /></Card>;
+  if (txs.noWallet) return <NoWallet message="Your transactions appear here once you have a wallet." />;
   if (txs.error) return <Card><ErrorNotice onRetry={txs.reload} /></Card>;
 
   if (all.length === 0) {
@@ -68,7 +70,7 @@ export default function TransactionsPage() {
         <p className="mt-2 text-sm text-muted">
           {USE_MOCK
             ? "Transaction history appears once the backend is connected."
-            : "No recent transfers were found for this wallet."}
+            : "Nothing in about the last 25 days on this network."}
         </p>
         {USE_MOCK && (
           <Button onClick={() => setUseSample(true)} variant="secondary" className="mt-5 w-full">

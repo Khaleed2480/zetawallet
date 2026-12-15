@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zetora test site</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; background: #f6f3ec; color: #151412; }
+      button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 1rem; margin: 0 0.5rem 0.5rem 0; border: 0; border-radius: 0.75rem; background: #f97316; cursor: pointer; }
+      pre { background: #0a1519; color: #f7f0e4; padding: 1rem; border-radius: 0.75rem; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Zetora test site</h1>
+    <p>A small page that talks to the wallet the way any Gno.land site does. The last two buttons ask for something a careful wallet should warn about.</p>
+    <button id="connect">Connect wallet</button>
+    <button id="account">Read account</button>
+    <button id="network">Switch to testnet</button>
+    <button id="pay">Pay 0.2 GNOT for nothing</button>
+    <button id="approve">Ask for unlimited wugnot</button>
+    <pre id="out">Press a button.</pre>
+    <script>
+      const out = document.getElementById("out");
+      const WUGNOT = "gno.land/r/gnoland/wugnot";
+      const ROUTER = "g1vc883gshu5z7ytk5cdynhc8c2dh67pdp4cszkp";
+      const show = (value) => (out.textContent = JSON.stringify(value, null, 2));
+      const address = async () => (await window.adena.GetAccount()).data.address;
+      const call = async (send, func, args) => ({ messages: [{ type: "/vm.m_call", value: { caller: await address(), send, pkg_path: WUGNOT, func, args } }] });
+      const actions = {
+        connect: () => window.adena.AddEstablish("Zetora test site"),
+        account: () => window.adena.GetAccount(),
+        network: () => window.adena.SwitchNetwork("onyx-1"),
+        pay: async () => {
+          const from = await address();
+          const value = { caller: from, send: "200000ugnot", pkg_path: WUGNOT, func: "Deposit", args: [] };
+          const give = { caller: from, send: "", pkg_path: WUGNOT, func: "Transfer", args: [ROUTER, "200000"] };
+          return window.adena.DoContract({ messages: [{ type: "/vm.m_call", value }, { type: "/vm.m_call", value: give }] });
+        },
+        approve: async () => window.adena.DoContract(await call("", "Approve", [ROUTER, "9223372036854775807"])),
+      };
+      for (const [id, run] of Object.entries(actions)) {
+        document.getElementById(id).onclick = async () => {
+          if (!window.adena) return show("No wallet found. Install the Zetora extension first.");
+          show("Waiting for the wallet");
+          show(await run());
+        };
+      }
+      window.adena?.On("changedAccount", (value) => show({ changedAccount: value }));
+      window.adena?.On("changedNetwork", (value) => show({ changedNetwork: value }));
+    </script>
+  </body>
+</html>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import ErrorNotice from "@/components/ui/ErrorNotice";
@@ -15,6 +17,19 @@ export default function BalanceCard() {
   const tokens = useTokens();
   const history = usePortfolio();
   const narrow = useMediaQuery("(max-width: 767px)");
+
+  if (tokens.noWallet) {
+    return (
+      <Card className="p-5 md:p-6">
+        <p className="text-2xl font-semibold tracking-tight">No wallet yet</p>
+        <p className="mt-1 text-sm text-muted">Create one or import a recovery phrase to see your balance.</p>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <Button as={Link} to="/onboarding/create">Create wallet</Button>
+          <Button as={Link} to="/onboarding/import" variant="secondary">Import wallet</Button>
+        </div>
+      </Card>
+    );
+  }
 
   if (tokens.error) {
     return (

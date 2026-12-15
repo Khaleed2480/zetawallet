@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from "react
 import { useWallet } from "@/hooks/useWallet";
 import { useTokens } from "@/hooks/useWalletData";
 import { sendMessage } from "@/services/ai/aiClient";
+import { answerLocally } from "@/services/ai/intents";
 
 const ChatContext = createContext(null);
 
@@ -39,7 +40,7 @@ export function ChatProvider({ children }) {
       try {
         const context = {
           address,
-          network: network?.name ?? null,
+          network: network.name,
           tokens: (tokens.data ?? []).map((t) => ({
             symbol: t.symbol,
             network: t.network,
@@ -47,7 +48,7 @@ export function ChatProvider({ children }) {
             price: t.price ?? null,
           })),
         };
-        const reply = await sendMessage({ message: clean, history, context });
+        const reply = (await answerLocally(clean, { network, address })) ?? (await sendMessage({ message: clean, history, context }));
         addMessage(convId, { id: uid(), role: "ai", ...reply });
       } catch (e) {
         console.error("AI request failed:", e);

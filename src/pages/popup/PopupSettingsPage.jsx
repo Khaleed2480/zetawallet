@@ -31,12 +31,11 @@ export default function PopupSettingsPage() {
     <div className="-m-4 space-y-4 p-4">
       <div className="rounded-xl border border-line bg-card p-3 text-xs">
         <p className="text-muted">Connected wallet</p>
-        <p className="mt-1 font-mono">{address ? shortAddress(address) : "—"}</p>
-        <p className="mt-1 text-muted">{network?.name ?? "—"}</p>
+        <p className="mt-1 font-mono">{address ? shortAddress(address) : "Unknown"}</p>
+        <p className="mt-1 text-muted">{network?.name ?? "Unknown"}</p>
       </div>
 
       <div className="divide-y divide-line">
-        <Toggle label="Flag unlimited approvals" checked={settings.flagUnlimited} onChange={(v) => set("flagUnlimited", v)} />
         <Toggle label="Transaction updates" checked={settings.txNotifications} onChange={(v) => set("txNotifications", v)} />
         <Toggle label="Security alerts" checked={settings.securityNotifications} onChange={(v) => set("securityNotifications", v)} />
       </div>

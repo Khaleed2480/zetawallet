@@ -21,7 +21,7 @@ export default function ApprovalCard({ approval: a, onRevoke }) {
             {a.token} · {a.spenderName ?? "Unknown contract"}
           </p>
           <p className="mt-0.5 text-xs text-muted">
-            {a.network} · <span className="font-mono">{shortAddress(a.spender)}</span> · {a.verified ? "Verified source" : "Unverified source"}
+            {a.network} · <span className="font-mono">{shortAddress(a.spender)}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
@@ -32,15 +32,13 @@ export default function ApprovalCard({ approval: a, onRevoke }) {
         </div>
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+      <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div><dt className="text-muted">Allowance</dt><dd className="mt-0.5 font-mono">{a.unlimited ? "Unlimited" : a.amount}</dd></div>
-        <div><dt className="text-muted">Granted</dt><dd className="mt-0.5">{a.grantedAt ?? "—"}</dd></div>
-        <div><dt className="text-muted">Last used</dt><dd className="mt-0.5">{a.lastUsed ?? "—"}</dd></div>
+        <div><dt className="text-muted">Granted</dt><dd className="mt-0.5">{a.grantedAt ?? "Unknown"}</dd></div>
       </dl>
 
       {a.risk?.note && (
         <p className="mt-3 rounded-xl bg-surface p-3 text-xs leading-relaxed text-muted">
-          <span className="font-semibold text-accent">AI assessment: </span>
           {a.risk.note}
         </p>
       )}

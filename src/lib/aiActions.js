@@ -1,7 +1,11 @@
 export function resolveAction(action) {
   switch (action?.type) {
     case "OPEN_SEND":
-      return { to: "/app/send-receive", state: { token: action.token, amount: action.amount } };
+      return { to: "/app/send-receive", state: { token: action.token, amount: action.amount, to: action.to } };
+    case "OPEN_SWAP":
+      return { to: "/app/swap", state: { from: action.from, to: action.to, amount: action.amount } };
+    case "OPEN_GUARD":
+      return { to: "/app/guard", state: { target: action.target, limit: action.limit } };
     case "OPEN_ASSETS":
       return { to: "/app/assets" };
     case "OPEN_TRANSACTIONS":

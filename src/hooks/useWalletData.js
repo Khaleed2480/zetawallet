@@ -5,22 +5,19 @@ import { getTransactions } from "@/services/chain/transactions";
 import { getPortfolioSeries } from "@/services/chain/portfolio";
 import { getAlerts } from "@/services/chain/security";
 
-export const useTokens = () => {
-  const { address } = useWallet();
-  return useAsync(() => getTokens(address), [address], !!address);
-};
+// Loads data for the current address. noWallet is true once we know there is no address.
+function useAddressData(load) {
+  const { address, status, network } = useWallet();
+  const result = useAsync(() => load(network, address), [address, network], !!address);
+  const checkingWallet = !address && status === "loading";
+  return {
+    ...result,
+    loading: result.loading || checkingWallet,
+    noWallet: !address && !checkingWallet,
+  };
+}
 
-export const useTransactions = () => {
-  const { address } = useWallet();
-  return useAsync(() => getTransactions(address), [address], !!address);
-};
-
-export const usePortfolio = () => {
-  const { address } = useWallet();
-  return useAsync(() => getPortfolioSeries(address), [address], !!address);
-};
-
-export const useAlerts = () => {
-  const { address } = useWallet();
-  return useAsync(() => getAlerts(address), [address], !!address);
-};
+export const useTokens = () => useAddressData(getTokens);
+export const useTransactions = () => useAddressData(getTransactions);
+export const usePortfolio = () => useAddressData(getPortfolioSeries);
+export const useAlerts = () => useAddressData(getAlerts);

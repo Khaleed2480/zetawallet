@@ -16,12 +16,12 @@ export default function PortfolioChart({ data, height = 160, showLabels = true }
       <svg width="100%" height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" role="img" aria-label="Portfolio value chart">
         <defs>
           <linearGradient id="area-g" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F97316" stopOpacity="0.35" />
-            <stop offset="1" stopColor="#F97316" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--color-accent)" stopOpacity="0.35" />
+            <stop offset="1" stopColor="var(--color-accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={area} fill="url(#area-g)" />
-        <path d={line} fill="none" stroke="#F97316" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="var(--color-accent)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
       {showLabels && (
         <div className="mt-2 flex justify-between font-mono text-[10px] text-muted">

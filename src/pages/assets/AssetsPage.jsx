@@ -5,6 +5,7 @@ import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
+import NoWallet from "@/components/wallet/NoWallet";
 import TokenRow from "@/components/wallet/TokenRow";
 import { useTokens } from "@/hooks/useWalletData";
 import { tokenValue } from "@/lib/portfolio";
@@ -36,6 +37,7 @@ export default function AssetsPage() {
   const selected = data.find((t) => keyOf(t) === selectedKey) ?? null;
 
   if (tokens.loading) return <Card><RowSkeletons rows={4} /></Card>;
+  if (tokens.noWallet) return <NoWallet message="Your assets appear here once you have a wallet." />;
   if (tokens.error) return <Card><ErrorNotice onRetry={tokens.reload} /></Card>;
   if (data.length === 0) {
     return <Card className="mx-auto max-w-md p-8 text-center text-sm text-muted">No assets found in this wallet yet.</Card>;
@@ -100,9 +102,9 @@ export default function AssetsPage() {
               <dl className="mt-4 space-y-2.5 text-sm">
                 {[
                   ["Balance", `${num(selected.balance)} ${selected.symbol}`],
-                  ["Price", selected.price == null ? "—" : usd(selected.price)],
-                  ["Estimated value", selected.price == null ? "—" : usd(tokenValue(selected))],
-                  ["24h change", selected.change == null ? "—" : pct(selected.change)],
+                  ["Price", selected.price == null ? "Unknown" : usd(selected.price)],
+                  ["Estimated value", selected.price == null ? "Unknown" : usd(tokenValue(selected))],
+                  ["24h change", selected.change == null ? "Unknown" : pct(selected.change)],
                   ["Network", selected.network],
                   ["Contract", selected.contract ?? "Native coin"],
                 ].map(([k, v]) => (

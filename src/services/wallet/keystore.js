@@ -1,14 +1,13 @@
 import { GnoWallet } from "@gnolang/gno-js-client";
 import { generateMnemonic as bip39Generate } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
-// TESTNET ONLY. Encrypted recovery phrase storage.
+// Encrypted recovery phrase storage.
 // Only the ENCRYPTED phrase is stored. The phrase and password are never logged,
 // sent to the backend or sent to the AI.
 
 const STORAGE_KEY = "zeta-keystore";
 const ITERATIONS = 600_000;
 
-// Storage adapter: swap this for chrome.storage.local in the extension step.
 const store = {
   get: () => localStorage.getItem(STORAGE_KEY),
   set: (v) => localStorage.setItem(STORAGE_KEY, v),
@@ -27,7 +26,7 @@ async function deriveKey(password, salt) {
     { name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" },
     base,
     { name: "AES-GCM", length: 256 },
-    false,
+    !!shared, // exportable only in the extension, to share the session between its windows
     ["encrypt", "decrypt"]
   );
 }
@@ -35,10 +34,63 @@ async function deriveKey(password, salt) {
 // In-memory only. Cleared on lock or when the page closes.
 let session = null;
 
+// Extension pages share the key through chrome.storage.session: memory only, hidden from websites.
+const shared = globalThis.chrome?.storage?.session ?? null;
+const SESSION_KEY = "zetora-session";
+export const IDLE_MS = 15 * 60_000;
+
+async function shareSession(key) {
+  if (!shared) return;
+  const raw = await crypto.subtle.exportKey("raw", key);
+  await shared.set({ [SESSION_KEY]: { key: toB64(raw), expires: Date.now() + IDLE_MS } });
+}
+
+// Pushes the auto lock back while the wallet is in use.
+export async function keepAlive() {
+  if (!shared || !session) return;
+  const saved = (await shared.get(SESSION_KEY))[SESSION_KEY];
+  if (saved) await shared.set({ [SESSION_KEY]: { ...saved, expires: Date.now() + IDLE_MS } });
+}
+
+// Reopens a wallet that another extension window already unlocked.
+export async function resume() {
+  if (session || !shared) return session?.address ?? null;
+  const saved = (await shared.get(SESSION_KEY))[SESSION_KEY];
+  const raw = store.get();
+  if (!saved || !raw) return null;
+  if (saved.expires < Date.now()) {
+    await shared.remove(SESSION_KEY);
+    return null;
+  }
+  try {
+    const { iv, data } = JSON.parse(raw);
+    const key = await crypto.subtle.importKey("raw", fromB64(saved.key), "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, key, fromB64(data));
+    session = await walletFromMnemonic(dec.decode(plain));
+    return session.address;
+  } catch {
+    return null;
+  }
+}
+
+// Calls back when another window locks the wallet.
+export function onLocked(callback) {
+  const changed = (changes, area) => {
+    if (area === "session" && changes[SESSION_KEY] && !changes[SESSION_KEY].newValue) callback();
+  };
+  globalThis.chrome?.storage?.onChanged?.addListener(changed);
+  return () => globalThis.chrome?.storage?.onChanged?.removeListener(changed);
+}
+
 export const hasWallet = () => !!store.get();
 export const isUnlocked = () => !!session;
 export const getAddress = () => session?.address ?? null;
 export const getWallet = () => session?.wallet ?? null;
+
+// The public key is safe to share. Connected sites may ask for it.
+export async function getPublicKey() {
+  return session ? toB64(await session.wallet.getSigner().getPublicKey()) : null;
+}
 
 // Step 1 of creating: make a new phrase. NOT saved yet. The user must confirm they wrote it down.
 export function generateMnemonic() {
@@ -64,6 +116,7 @@ export async function saveWallet(mnemonic, password) {
 
   store.set(JSON.stringify({ v: 1, salt: toB64(salt), iv: toB64(iv), data: toB64(cipher), address }));
   session = { wallet, address };
+  await shareSession(key);
   return address;
 }
 
@@ -75,6 +128,7 @@ export async function unlock(password) {
     const key = await deriveKey(password, fromB64(salt));
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, key, fromB64(data));
     session = await walletFromMnemonic(dec.decode(plain));
+    await shareSession(key);
     return session.address;
   } catch {
     throw new Error("WRONG_PASSWORD");
@@ -83,6 +137,7 @@ export async function unlock(password) {
 
 export function lock() {
   session = null;
+  shared?.remove(SESSION_KEY);
 }
 
 // The address is public, so it can be read while locked.
@@ -97,6 +152,7 @@ export function getStoredAddress() {
 // Removes the wallet from this device. The user can only restore it with the recovery phrase.
 export function deleteWallet() {
   session = null;
+  shared?.remove(SESSION_KEY);
   store.clear();
 }
 

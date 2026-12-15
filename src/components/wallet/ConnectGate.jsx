@@ -26,7 +26,7 @@ export default function ConnectGate({ fullScreen = false }) {
         <Button as={Link} to="/onboarding/import" variant="secondary" className="w-full" size="lg">
           <Download size={16} /> Import wallet
         </Button>
-        <p className="text-[11px] text-warning">Testnet only. Do not use with real funds.</p>
+        <p className="text-[11px] text-warning">New software, not audited. Keep only small amounts in it.</p>
       </div>
     );
 

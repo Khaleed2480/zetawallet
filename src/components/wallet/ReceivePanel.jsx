@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import { useWallet } from "@/hooks/useWallet";
 
 export default function ReceivePanel() {
-  const { address } = useWallet();
+  const { address, network } = useWallet();
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState("");
 
@@ -33,7 +33,7 @@ export default function ReceivePanel() {
     <Card className="space-y-4 p-5">
       <div>
         <h2 className="text-base font-semibold">Receive GNOT</h2>
-        <p className="text-xs text-muted">Share this address to receive test GNOT on the Onyx testnet.</p>
+        <p className="text-xs text-muted">Your address is the same on both networks. You are viewing {network.name}.</p>
       </div>
 
       <div className="mx-auto w-full max-w-[220px] rounded-2xl bg-white p-3">
@@ -51,7 +51,13 @@ export default function ReceivePanel() {
         {copied ? "Copied" : "Copy address"}
       </Button>
 
-      <p className="text-center text-[11px] text-muted">Testnet only. These coins have no real value.</p>
+      <p className="text-center text-[11px] text-muted">
+        {network.faucet ? (
+          <>Test coins have no real value. Get some at <a href={network.faucet} target="_blank" rel="noreferrer" className="text-accent hover:underline">faucet.gno.land</a>.</>
+        ) : (
+          "Coins on mainnet are real. Ask the sender to use Gno.land mainnet."
+        )}
+      </p>
     </Card>
   );
 }

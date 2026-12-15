@@ -2,8 +2,6 @@ import { useCallback, useState } from "react";
 
 const KEY = "zeta-settings";
 const defaults = {
-  interceptSignatures: true,
-  flagUnlimited: true,
   txNotifications: true,
   securityNotifications: true,
   aiNotifications: false,

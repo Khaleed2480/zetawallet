@@ -36,7 +36,7 @@ export default function OnboardingPage() {
         <Button as={Link} to="/onboarding/import" variant="secondary" className="w-full" size="lg">
           <Download size={16} /> Import with a recovery phrase
         </Button>
-        <p className="text-center text-[11px] text-warning">Testnet only. Do not use with real funds.</p>
+        <p className="text-center text-[11px] text-warning">New software, not audited. Keep only small amounts in it.</p>
       </Card>
 
       <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted">

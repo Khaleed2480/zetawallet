@@ -1,15 +1,18 @@
 {
   "name": "zetawallet",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "build:ext": "vite build --mode extension",
     "watch:ext": "vite build --mode extension --watch",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "lint": "oxlint src extension scripts",
+    "preview": "vite preview",
+    "test": "node --test src extension",
+    "check": "npm run lint && npm test && npm run build && npm run build:ext",
+    "check:guard": "node scripts/check-guard.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -17,6 +20,7 @@
     "@gnolang/tm2-js-client": "^4.0.0",
     "@scure/bip39": "^2.5.0",
     "@tailwindcss/vite": "^4.3.5",
+    "buffer": "^6.0.3",
     "lucide-react": "^1.89.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

@@ -1,70 +1,59 @@
-import { api, USE_MOCK } from "@/services/api/client";
-import { isGno, getTokens, getReportedIncoming } from "./balances";
+import { getHistory } from "@/services/gno/indexer";
+import { fromUnits, parseCoins } from "@/services/gno/units";
 
 function ago(iso) {
+  if (!iso) return "Time unknown";
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  const text = (n, unit) => `${Math.floor(n)} ${unit}${Math.floor(n) === 1 ? "" : "s"} ago`;
   if (s < 60) return "Just now";
-  if (s < 3600) return `${Math.floor(s / 60)} mins ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} hours ago`;
-  return `${Math.floor(s / 86400)} days ago`;
+  if (s < 3600) return text(s / 60, "min");
+  if (s < 86400) return text(s / 3600, "hour");
+  return text(s / 86400, "day");
 }
 
-// The backend's latest_incoming_transfer, shown as a confirmed receipt.
-// Field names are my best guess from the guide's transaction rows.
-function receiptRow(r, me) {
-  const symbol = r.token?.symbol ?? r.symbol ?? "GNOT";
-  const amount = `${r.token?.amount ?? r.amount ?? "?"} ${symbol}`;
+const coinText = (text) =>
+  (parseCoins(text) ?? []).map((c) => (c.denom === "ugnot" ? `${fromUnits(c.amount)} GNOT` : `${c.amount} ${c.denom}`)).join(", ");
+
+const appName = (path) => path.split("/").filter((part) => !/^v\d+$/.test(part)).at(-1);
+
+function describe(value, me) {
+  if (value.amount !== undefined) {
+    const sent = value.from_address === me;
+    const amount = coinText(value.amount);
+    return { type: sent ? "send" : "receive", title: `${sent ? "Sent" : "Received"} ${amount}`, amount, from: value.from_address, to: value.to_address, contract: "Coin transfer" };
+  }
+  if (value.package) {
+    return { type: "contract", title: `Published ${appName(value.package.path)}`, amount: "None", from: me, to: null, contract: value.package.path };
+  }
+  const swap = /swap/i.test(value.func ?? "");
   return {
-    id: `${r.hash ?? "receipt"}-reported`,
-    type: "receive",
-    title: `Received ${amount}`,
-    network: "Onyx",
-    time: r.timestamp ? ago(r.timestamp) : "Recently",
-    status: "success",
-    amount,
-    fee: "—",
-    hash: r.hash,
-    from: r.sender,
-    to: r.recipient ?? me,
-    contract: "Native bank transfer",
+    type: swap ? "swap" : "contract",
+    title: swap ? `Swapped on ${appName(value.pkg_path)}` : `${value.func} on ${appName(value.pkg_path)}`,
+    amount: coinText(value.send) || "None",
+    from: me,
+    to: null,
+    contract: value.pkg_path,
   };
 }
 
-// Backend: GET /wallet/:address/transactions?network=gno
-export async function getTransactions(address) {
-  if (!address || !isGno(address) || USE_MOCK) return [];
+export async function getTransactions(network, address) {
   const me = address.toLowerCase();
-
-  try {
-    const res = await api(`/wallet/${encodeURIComponent(me)}/transactions?network=gno`);
-    const rows = (res.transactions ?? []).map((t) => {
-      const sent = t.sender === me;
-      const amount = `${t.token.amount} ${t.token.symbol}`;
-      return {
-        id: `${t.hash}-${t.message_index}-${t.token.symbol}`,
-        type: sent ? "send" : "receive",
-        title: sent ? `Sent ${amount}` : `Received ${amount}`,
-        network: "Onyx",
-        time: ago(t.timestamp),
-        status: t.status === "confirmed" ? "success" : t.status === "failed" ? "failed" : "pending",
-        amount,
-        fee: sent && t.gas_fee ? `${t.gas_fee.amount} ${t.gas_fee.symbol}` : "—", // the sender pays the fee
-        hash: t.hash,
-        from: t.sender,
-        to: t.recipient,
-        contract: "Native bank transfer",
-      };
-    });
-    if (rows.length > 0) return rows;
-  } catch (e) {
-    // fall through: the balance call's 503 body can still carry the latest receipt
-    await getTokens(me).catch(() => {});
-    const reported = getReportedIncoming(me);
-    if (reported) return [receiptRow(reported, me)];
-    throw e;
-  }
-
-  await getTokens(me).catch(() => {});
-  const reported = getReportedIncoming(me);
-  return reported ? [receiptRow(reported, me)] : [];
+  const history = await getHistory(network, me);
+  return history.map((tx) => {
+    const mine = tx.messages
+      .map((m) => m.value)
+      .filter((v) => [v.from_address, v.to_address, v.caller, v.creator].includes(me))
+      .map((v) => describe(v, me));
+    const main = mine.find((m) => m.type === "swap") ?? mine[0];
+    const paid = mine.some((m) => m.type !== "receive");
+    return {
+      ...main,
+      id: tx.hash,
+      hash: tx.hash,
+      network: network.name,
+      time: ago(tx.time),
+      status: tx.success ? "success" : "failed",
+      fee: paid && tx.gas_fee ? `${fromUnits(tx.gas_fee.amount)} GNOT` : "None",
+    };
+  });
 }

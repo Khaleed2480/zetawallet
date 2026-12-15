@@ -28,7 +28,8 @@ import PopupSettingsPage from "@/pages/popup/PopupSettingsPage";
 import PopupAIPage from "@/surfaces/popup/PopupAIPage";
 import SidePanelPage from "@/surfaces/sidepanel/SidePanelPage";
 
-import WalletTestPage from "@/pages/dev/WalletTestPage";
+import GuardPage from "@/pages/guard/GuardPage";
+import SiteRequestPage from "@/pages/connect/SiteRequestPage";
 
 export default function AppRoutes() {
   return (
@@ -49,6 +50,7 @@ export default function AppRoutes() {
         <Route path="assistant" element={<AssistantPage />} />
         <Route path="send-receive" element={<SendReceivePage />} />
         <Route path="swap" element={<SwapPage />} />
+        <Route path="guard" element={<GuardPage />} />
         <Route path="transactions" element={<TransactionsPage />} />
         <Route path="approvals" element={<ApprovalsPage />} />
         <Route path="security" element={<SecurityPage />} />
@@ -69,7 +71,7 @@ export default function AppRoutes() {
         <Route index element={<SidePanelPage />} />
       </Route>
 
-      <Route path="/dev/wallet-test" element={<WalletTestPage />} />
+      <Route path="/request/:id" element={<SiteRequestPage />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

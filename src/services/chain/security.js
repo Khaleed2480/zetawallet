@@ -1,15 +1,15 @@
-import { api, USE_MOCK } from "@/services/api/client";
-import { isGno } from "./balances";
+import { getTransactions } from "./transactions";
 
-// Backend: GET /wallet/:address/alerts?network=gno (failed outgoing transfers only for now)
-export async function getAlerts(address) {
-  if (!address || !isGno(address) || USE_MOCK) return [];
-  const res = await api(`/wallet/${encodeURIComponent(address.toLowerCase())}/alerts?network=gno`);
-  return (res.alerts ?? []).map((a) => ({
-    id: a.transaction_hash,
-    level: "review",
-    title: "Failed transfer",
-    detail: [a.description, a.recommended_action].filter(Boolean).join(" "),
-    action: { label: "View transactions", to: "/app/transactions" },
-  }));
+// Failed transactions this account paid for. A failure can still cost a fee.
+export async function getAlerts(network, address) {
+  const history = await getTransactions(network, address);
+  return history
+    .filter((tx) => tx.status === "failed" && tx.type !== "receive")
+    .map((tx) => ({
+      id: tx.hash,
+      level: "review",
+      title: `Failed: ${tx.title}`,
+      detail: `${tx.time}. It did not go through, and a fee of ${tx.fee} was offered.`,
+      action: { label: "View transactions", to: "/app/transactions" },
+    }));
 }

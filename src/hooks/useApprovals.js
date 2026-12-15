@@ -3,6 +3,6 @@ import { useWallet } from "./useWallet";
 import { getApprovals } from "@/services/chain/approvals";
 
 export const useApprovals = () => {
-  const { address } = useWallet();
-  return useAsync(() => getApprovals(address), [address], true);
+  const { address, network } = useWallet();
+  return useAsync(() => (address ? getApprovals(network, address) : Promise.resolve([])), [address, network], true);
 };

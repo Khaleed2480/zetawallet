@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FlaskConical, CircleCheck, Clock, CircleX, TriangleAlert, Sparkles, Network } from "lucide-react";
+import { CircleCheck, Clock, CircleX, TriangleAlert, Sparkles, Network } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
 import { useNotifications } from "@/hooks/useNotifications";
-import { sampleNotifications } from "@/data/mock/sampleNotifications";
-import { USE_MOCK } from "@/services/api/client";
 import { asArray } from "@/lib/arrays";
 import { cn } from "@/lib/cn";
 
@@ -24,13 +22,11 @@ const filters = [["all", "All"], ["unread", "Unread"], ["alert", "Alerts"], ["ai
 
 export default function NotificationsPage() {
   const notes = useNotifications();
-  const [useSample, setUseSample] = useState(false);
   const [filter, setFilter] = useState("all");
   const [readIds, setReadIds] = useState([]);
 
   const real = asArray(notes.data);
-  const isSample = real.length === 0 && useSample;
-  const all = (isSample ? sampleNotifications : real).map((n) => ({ ...n, read: n.read || readIds.includes(n.id) }));
+  const all = real.map((n) => ({ ...n, read: n.read || readIds.includes(n.id) }));
   const list = all.filter((n) => filter === "all" || (filter === "unread" ? !n.read : n.kind === filter));
   const unread = all.filter((n) => !n.read).length;
 
@@ -42,26 +38,14 @@ export default function NotificationsPage() {
       <Card className="mx-auto max-w-md p-8 text-center">
         <h2 className="text-lg font-semibold">No notifications</h2>
         <p className="mt-2 text-sm text-muted">
-          {USE_MOCK ? "Wallet notifications appear once the backend is connected." : "You're all caught up."}
+          You're all caught up.
         </p>
-        {USE_MOCK && (
-          <Button onClick={() => setUseSample(true)} variant="secondary" className="mt-5 w-full">
-            <FlaskConical size={15} /> Preview with sample data
-          </Button>
-        )}
       </Card>
     );
   }
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">
-      {isSample && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
-          <span>Sample data. These are not real notifications.</span>
-          <button onClick={() => { setUseSample(false); setReadIds([]); }} className="font-semibold underline">Hide sample</button>
-        </div>
-      )}
-
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1 text-xs">
           {filters.map(([id, label]) => (

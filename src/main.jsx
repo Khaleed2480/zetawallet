@@ -1,3 +1,4 @@
+import "./lib/buffer";
 import "./lib/theme";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

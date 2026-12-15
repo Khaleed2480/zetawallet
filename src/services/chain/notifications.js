@@ -1,15 +1,6 @@
-import { api, USE_MOCK } from "@/services/api/client";
-import { asArray } from "@/lib/arrays";
-import { isGno } from "./balances";
+import { getAlerts } from "./security";
 
-// Same pattern: no notifications endpoint in the backend guide, so 404 means an empty list.
-export async function getNotifications(address) {
-  if (!address || !isGno(address) || USE_MOCK) return [];
-  try {
-    const res = await api(`/wallet/${encodeURIComponent(address.toLowerCase())}/notifications?network=gno`);
-    return asArray(res, "notifications");
-  } catch (e) {
-    if (e.status === 404) return [];
-    throw e;
-  }
+export async function getNotifications(network, address) {
+  const alerts = await getAlerts(network, address);
+  return alerts.map((a) => ({ id: a.id, kind: "failed", title: a.title, detail: a.detail, time: "", read: false, link: a.action.to }));
 }

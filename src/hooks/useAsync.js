@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { clearApiCache } from "@/services/api/client";
+import { clearTokenCache } from "@/services/gno/tokens";
+
+const initial = { data: null, loading: true, error: null };
 
 export function useAsync(fn, deps, enabled = true) {
-  const [state, setState] = useState({ data: null, loading: true, error: null });
+  const [state, setState] = useState(initial);
   const [tick, setTick] = useState(0);
 
   // "Try again" clears remembered failures first, so it really asks the server.
   const reload = useCallback(() => {
     clearApiCache();
+    clearTokenCache();
     setTick((t) => t + 1);
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setState(initial); // drop data from a previous wallet
+      return;
+    }
     let cancelled = false;
     setState((s) => ({ ...s, loading: true, error: null }));
     fn()
@@ -24,5 +31,5 @@ export function useAsync(fn, deps, enabled = true) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, enabled, tick]);
 
-  return { ...state, loading: state.loading || !enabled, reload };
+  return { ...state, loading: enabled && state.loading, reload };
 }

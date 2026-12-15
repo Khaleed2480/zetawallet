@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Coins, Sparkles, Send, Repeat, ArrowLeftRight,
   FileCheck2, ShieldCheck, BookOpen, Compass, Settings,
-  Wallet, Activity, Bot,
+  Wallet, Activity, Bot, ShieldAlert,
 } from "lucide-react";
 
 export const dashboardNav = [
@@ -10,6 +10,7 @@ export const dashboardNav = [
   { to: "/app/assistant", label: "AI Assistant", icon: Sparkles },
   { to: "/app/send-receive", label: "Send / Receive", icon: Send },
   { to: "/app/swap", label: "Swap", icon: Repeat },
+  { to: "/app/guard", label: "Guard", icon: ShieldAlert },
   { to: "/app/transactions", label: "Transactions", icon: ArrowLeftRight },
   { to: "/app/approvals", label: "Approvals", icon: FileCheck2 },
   { to: "/app/security", label: "Security Centre", icon: ShieldCheck },

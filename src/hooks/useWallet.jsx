@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { getNetworks } from "@/services/wallet/walletProvider";
+import { networks } from "@/services/gno/networks";
+import { publishState } from "@/services/wallet/siteBridge";
 import * as ks from "@/services/wallet/keystore";
 
 const WalletContext = createContext(null);
@@ -16,22 +17,76 @@ function readViewAs() {
   return sessionStorage.getItem("zeta-viewAs");
 }
 
+const NETWORK_KEY = "zetora-network";
+
+function savedNetwork() {
+  const id = localStorage.getItem(NETWORK_KEY);
+  return networks.find((n) => n.id === id) ?? networks[0];
+}
+
 // status: loading | none (no wallet) | locked | connected (unlocked)
 export function WalletProvider({ children }) {
-  const [networks, setNetworks] = useState([]);
-  const [network, setNetwork] = useState(null);
+  const [network, setNetworkState] = useState(savedNetwork);
   const [status, setStatus] = useState("loading");
   const [address, setAddress] = useState(null);
   const [viewAs] = useState(readViewAs);
 
   useEffect(() => {
     (async () => {
-      const nets = await getNetworks();
-      setNetworks(nets);
-      setNetwork(nets.find((n) => n.tag === "GNO") ?? nets[0]);
+      await ks.resume();
       setAddress(ks.getStoredAddress());
       setStatus(ks.hasWallet() ? (ks.isUnlocked() ? "connected" : "locked") : "none");
     })();
+  }, []);
+
+  // Keeps the wallet open while it is used, then locks it after 15 idle minutes.
+  useEffect(() => {
+    if (status !== "connected" || viewAs) return;
+    let last = Date.now();
+    let saved = last;
+    const touch = () => {
+      last = Date.now();
+      if (last - saved > 30_000) {
+        saved = last;
+        ks.keepAlive();
+      }
+    };
+    const timer = setInterval(() => {
+      if (Date.now() - last > ks.IDLE_MS) {
+        ks.lock();
+        setStatus("locked");
+      }
+    }, 15_000);
+    const stopLocked = ks.onLocked(() => {
+      ks.lock();
+      setStatus(ks.hasWallet() ? "locked" : "none");
+    });
+    window.addEventListener("pointerdown", touch);
+    window.addEventListener("keydown", touch);
+    return () => {
+      clearInterval(timer);
+      stopLocked();
+      window.removeEventListener("pointerdown", touch);
+      window.removeEventListener("keydown", touch);
+    };
+  }, [status, viewAs]);
+
+  // Tells the extension which account and network connected sites should see.
+  useEffect(() => {
+    if (status === "loading" || viewAs) return;
+    ks.getPublicKey().then((publicKey) => publishState({ address, publicKey, network, known: networks.map((n) => n.id) }));
+  }, [status, address, network, viewAs]);
+
+  // Follows a network change made in another wallet window.
+  useEffect(() => {
+    const follow = (event) => event.key === NETWORK_KEY && setNetworkState(savedNetwork());
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
+  }, []);
+
+  const setNetwork = useCallback((next) => {
+    localStorage.setItem(NETWORK_KEY, next.id);
+    setNetworkState(next);
   }, []);
 
   // Used by both Create and Import. Saves the encrypted wallet and unlocks it.
@@ -77,7 +132,7 @@ export function WalletProvider({ children }) {
       removeWallet,
       disconnect: lock, // Settings "Disconnect" locks the wallet
     }),
-    [viewAs, address, networks, network, status, saveWallet, unlock, lock, removeWallet]
+    [viewAs, address, network, setNetwork, status, saveWallet, unlock, lock, removeWallet]
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
