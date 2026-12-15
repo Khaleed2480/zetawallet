@@ -1,0 +1,36 @@
+{
+  "name": "zetora-wallet",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:ext": "vite build --mode extension",
+    "watch:ext": "vite build --mode extension --watch",
+    "lint": "oxlint src extension",
+    "preview": "vite preview",
+    "test": "node --test src extension",
+    "check": "npm run lint && npm test && npm run build && npm run build:ext",
+    "check:guard": "node ../contracts/scripts/check-guard.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@gnolang/gno-js-client": "^4.1.0",
+    "@gnolang/tm2-js-client": "^4.0.0",
+    "@scure/bip39": "^2.5.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "buffer": "^6.0.3",
+    "lucide-react": "^1.89.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "vite": "^8.4.0"
+  }
+}

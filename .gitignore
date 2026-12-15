@@ -24,7 +24,8 @@ dist-ssr
 *.sw?
 dist-extension
 
-# Secrets and keys. The tracked .env holds only a public URL.
+# Secrets and keys
+.env
 .env.*
 !.env.example
 *.pem
