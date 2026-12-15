@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Lock } from "lucide-react";
 import Button from "@/components/ui/Button";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useWallet } from "@/hooks/useWallet";
 import { shortAddress } from "@/lib/format";
-
-const field = "h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:border-accent";
 
 export default function UnlockForm({ onDone }) {
   const { unlock, address } = useWallet();
@@ -34,13 +33,11 @@ export default function UnlockForm({ onDone }) {
       </div>
       <h2 className="text-center text-lg font-semibold">Unlock Zetora Wallet</h2>
       {address && <p className="text-center font-mono text-xs text-muted">{shortAddress(address)}</p>}
-      <input
-        type="password"
+      <PasswordInput
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         placeholder="Password"
         autoFocus
-        className={field}
       />
       {error && <p className="text-xs text-danger">{error}</p>}
       <Button type="submit" disabled={busy || !password} className="w-full" size="lg">

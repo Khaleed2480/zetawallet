@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { TriangleAlert } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useWallet } from "@/hooks/useWallet";
 import { hasWallet, validateMnemonic } from "@/services/wallet/keystore";
 import { homeRoute } from "@/lib/extension";
@@ -54,7 +55,7 @@ export default function ImportWalletPage() {
         spellCheck={false}
         className={`${field} py-2 font-mono`}
       />
-      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (8+ characters)" className={`${field} h-11`} />
+      <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (8+ characters)" />
       {error && <p className="text-xs text-danger">{error}</p>}
       <Button className="w-full" size="lg" disabled={busy || password.length < 8 || !phrase.trim()} onClick={submit}>
         {busy ? "Importing…" : "Import wallet"}

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Eye, TriangleAlert } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { useWallet } from "@/hooks/useWallet";
 import { generateMnemonic } from "@/services/wallet/keystore";
 import { homeRoute } from "@/lib/extension";
@@ -51,9 +52,9 @@ export default function CreateWalletPage() {
       <Card className="space-y-3 p-5">
         <h1 className="text-lg font-semibold">Create your wallet</h1>
         <p className="text-xs text-muted">This password unlocks the wallet on this device. It cannot be recovered, so choose one you will remember.</p>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (8+ characters)" className={field} />
+        <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (8+ characters)" />
         {weak && <p className="text-xs text-danger">Use at least 8 characters.</p>}
-        <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm password" className={field} />
+        <PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm password" />
         {mismatch && <p className="text-xs text-danger">Passwords don't match.</p>}
         <Button className="w-full" size="lg" disabled={password.length < 8 || password !== confirm} onClick={() => setStep("phrase")}>
           Continue
