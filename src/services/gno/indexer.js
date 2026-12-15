@@ -39,6 +39,8 @@ const HISTORY = `query History($me: String!, $after: Int!) {
   }
 }`;
 
+const blockTimes = new Map();
+
 export async function getHistory(network, address) {
   const { latestBlockHeight } = await queryIndexer(network, "{ latestBlockHeight }");
   const after = Math.max(0, latestBlockHeight - HISTORY_BLOCKS);
@@ -46,13 +48,17 @@ export async function getHistory(network, address) {
   const rows = (getTransactions ?? []).filter((tx) =>
     tx.messages.some(({ value: v }) => [v.from_address, v.to_address, v.caller, v.creator].includes(address))
   );
-  const heights = [...new Set(rows.map((tx) => tx.block_height))];
-  // The node answers block times much faster than the indexer does.
-  const provider = await getProvider(network).catch(() => null);
-  const times = new Map(
-    await Promise.all(heights.map(async (height) => [height, (await provider?.getBlock(height).catch(() => null))?.block?.header?.time]))
+  // The node answers block times much faster than the indexer does. They never change, so keep them.
+  const missing = [...new Set(rows.map((tx) => tx.block_height))].filter((height) => !blockTimes.has(`${network.id} ${height}`));
+  const provider = missing.length ? await getProvider(network).catch(() => null) : null;
+  await Promise.all(
+    missing.map(async (height) => {
+      const block = await provider?.getBlock(height).catch(() => null);
+      const time = block?.block?.header?.time;
+      if (time) blockTimes.set(`${network.id} ${height}`, time);
+    })
   );
-  return rows.map((tx) => ({ ...tx, time: times.get(tx.block_height) ?? null }));
+  return rows.map((tx) => ({ ...tx, time: blockTimes.get(`${network.id} ${tx.block_height}`) ?? null }));
 }
 
 const APPROVES = `query Approves($me: String!) {

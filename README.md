@@ -6,7 +6,8 @@ Built for the Gnome Tavern hackathon.
 
 | | Link |
 |---|---|
-| Testnet realm | Not published yet |
+| Testnet realm | [gno.land/r/g17ua6tue6kglxxj95f3asrpm4e2ytwgq4f977xq/zetora/guard](https://onyx.testnets.gno.land/r/g17ua6tue6kglxxj95f3asrpm4e2ytwgq4f977xq/zetora/guard) |
+| Testnet publish transaction | `aX/wA0hX+AkNUGiv9Ew6hqqQHFDKPcrv+knLFSjac5M=`, block 1880509 |
 | Mainnet realm | Not published yet |
 | Demo video | Not recorded yet |
 
@@ -58,7 +59,7 @@ Reviewers: start with [JUDGES.md](JUDGES.md).
 
 Open **Guard** in the wallet, choose the network and press **Check and publish**. It is published under your own address: `gno.land/r/<your address>/zetora/guard`. Reviewers must enable new code before it works. On 15 December 2026, the last 60 approvals took about 9 blocks on testnet. On mainnet the middle wait was about 15 hours and the longest about 3.6 days.
 
-Then set `VITE_GUARD_REALM_TESTNET` or `VITE_GUARD_REALM_MAINNET` and rebuild, so every user reads the same realm.
+The app already uses our testnet realm. To use another one, set `VITE_GUARD_REALM_TESTNET` or `VITE_GUARD_REALM_MAINNET` and rebuild.
 
 ## Limits, stated plainly
 
@@ -69,7 +70,7 @@ Then set `VITE_GUARD_REALM_TESTNET` or `VITE_GUARD_REALM_MAINNET` and rebuild, s
 - To run the check, the wallet signs a copy with a fee far below the network minimum. We rely on that minimum to stop the copy from being accepted as a real transaction.
 - History covers about the last 25 days. The approvals page lists only approvals you made directly.
 - Not built: buying NFTs, and the `Sign` and `SignTx` site requests. They answer "not supported".
-- The Gno test file in `contracts/guard` has not been run with the Gno toolchain. `npm run check:guard` runs the same source as rewritten closures on a node, which checks the logic but not the package build.
+- The Gno test file in `contracts/guard` has not been run with the Gno toolchain. `npm run check:guard` runs the same source as rewritten closures on a node, which checks the logic. The package itself builds and runs on testnet.
 
 ## Keys
 

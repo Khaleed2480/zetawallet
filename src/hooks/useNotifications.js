@@ -1,8 +1,11 @@
-import { useAsync } from "./useAsync";
-import { useWallet } from "./useWallet";
-import { getNotifications } from "@/services/chain/notifications";
+import { useMemo } from "react";
+import { useAlerts } from "./useWalletData";
 
-export const useNotifications = () => {
-  const { address, network } = useWallet();
-  return useAsync(() => (address ? getNotifications(network, address) : Promise.resolve([])), [address, network], true);
-};
+export function useNotifications() {
+  const alerts = useAlerts();
+  const data = useMemo(
+    () => alerts.data?.map((a) => ({ id: a.id, kind: "failed", title: a.title, detail: a.detail, time: "", read: false, link: a.action.to })) ?? null,
+    [alerts.data]
+  );
+  return { ...alerts, data };
+}

@@ -1,4 +1,4 @@
-// The Gno.land networks this wallet supports. Guard paths are set after each deployment.
+// The Gno.land networks this wallet supports. A guard path is added after each deployment.
 const env = import.meta.env ?? {};
 
 export const networks = [
@@ -12,7 +12,7 @@ export const networks = [
     gnoweb: "https://onyx.testnets.gno.land",
     swapApi: "https://onyx.api.gnoswap.io",
     faucet: "https://faucet.gno.land",
-    guard: env.VITE_GUARD_REALM_TESTNET || "",
+    guard: env.VITE_GUARD_REALM_TESTNET || "gno.land/r/g17ua6tue6kglxxj95f3asrpm4e2ytwgq4f977xq/zetora/guard",
   },
   {
     id: "gnoland-1",

@@ -80,7 +80,7 @@ export default function PopupWalletPage() {
         <div className="-mx-4">
           {txs.loading && <RowSkeletons rows={3} />}
           {txs.error && <ErrorNotice onRetry={txs.reload} />}
-          {txs.data?.length === 0 && <p className="px-4 py-3 text-xs text-muted">No transactions yet.</p>}
+          {txs.data?.length === 0 && <p className="px-4 py-3 text-xs text-muted">No transactions yet on this network.</p>}
           <div className="divide-y divide-line">
             {txs.data?.slice(0, 3).map((tx) => <TransactionRow key={tx.id} tx={tx} compact />)}
           </div>

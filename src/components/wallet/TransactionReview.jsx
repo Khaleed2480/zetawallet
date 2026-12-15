@@ -11,6 +11,7 @@ import { broadcast } from "@/services/gno/tx";
 import { fromUnits } from "@/services/gno/units";
 import { getWallet } from "@/services/wallet/keystore";
 import { cn } from "@/lib/cn";
+import { walletChanged } from "@/lib/liveStore";
 
 const icons = { high: ShieldAlert, review: TriangleAlert, info: Info };
 const tones = { high: "border-danger/40 bg-danger/10", review: "border-warning/40 bg-warning/10", info: "border-line bg-surface" };
@@ -79,6 +80,7 @@ export default function TransactionReview({ messages, memo = "", title = "Review
       const outcome = await broadcast({ network, wallet: getWallet(), messages, memo, gasWanted: simulation.gasWanted, fee: simulation.fee });
       setState({ phase: "done", outcome });
       onOutcome?.(outcome);
+      walletChanged();
     } catch {
       setState({ phase: "offline" });
     }

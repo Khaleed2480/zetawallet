@@ -56,7 +56,7 @@ export default function DashboardPage() {
             {txs.loading && <RowSkeletons rows={5} />}
             {txs.noWallet && <p className="p-6 text-center text-sm text-muted">Your transactions will appear here.</p>}
             {txs.error && <ErrorNotice onRetry={txs.reload} />}
-            {txs.data?.length === 0 && <p className="p-6 text-center text-sm text-muted">No transactions yet.</p>}
+            {txs.data?.length === 0 && <p className="p-6 text-center text-sm text-muted">No transactions yet on this network.</p>}
             <div className="divide-y divide-line">
               {txs.data?.map((tx) => <TransactionRow key={tx.id} tx={tx} onExplain={explain} />)}
             </div>

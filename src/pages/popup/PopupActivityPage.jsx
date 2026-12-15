@@ -17,7 +17,7 @@ export default function PopupActivityPage() {
       {txs.error && <ErrorNotice onRetry={txs.reload} />}
       {txs.data?.length === 0 && (
         <p className="rounded-xl border border-line bg-card p-4 text-center text-xs text-muted">
-          No transactions yet. History appears once the backend is connected.
+          No transactions yet on this network.
         </p>
       )}
 
