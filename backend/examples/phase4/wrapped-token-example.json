@@ -1,0 +1,22 @@
+{
+  "tokens": [
+    {
+      "name": "Wrapped GNOT",
+      "symbol": "wugnot",
+      "balance": "1000",
+      "contract_address": "gno.land/r/gnoland/wugnot",
+      "contract": "gno.land/r/gnoland/wugnot",
+      "network": "onyx-1",
+      "decimals": 0,
+      "color": null,
+      "verified": true,
+      "logo": null,
+      "usd_price": null,
+      "usd_value": null,
+      "price_change_24h_pct": null
+    }
+  ],
+  "availability": {
+    "wugnot": "current"
+  }
+}

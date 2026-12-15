@@ -87,10 +87,11 @@ frontend/
       safety/        The transaction scanner
       wallet/        Encrypted key storage and site sign in
   examples/connect/  A small site for testing the connection
+backend/             Django API, API examples, and catalog Realm source
 docs/                Review guide and demo script
 ```
 
-The chat server is run by our team from separate code that is not in this repository. It answers general questions only. It never receives a key, and commands, checks and swaps work without it.
+The Django backend and its local setup, API contracts, and deployment notes are in [backend/README.md](backend/README.md).
 
 ## How it works
 
