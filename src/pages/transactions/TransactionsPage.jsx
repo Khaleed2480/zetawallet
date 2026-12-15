@@ -9,6 +9,7 @@ import TransactionDetails from "@/components/transactions/TransactionDetails";
 import { useTransactions } from "@/hooks/useWalletData";
 import { USE_MOCK } from "@/services/api/client";
 import { sampleTransactions } from "@/data/mock/sampleTransactions";
+import { asArray } from "@/lib/arrays";
 import { cn } from "@/lib/cn";
 
 const types = [["all", "All"], ["send", "Sent"], ["receive", "Received"], ["swap", "Swapped"], ["contract", "Contract"]];
@@ -41,7 +42,7 @@ export default function TransactionsPage() {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(null);
 
-  const real = txs.data ?? [];
+  const real = asArray(txs.data);
   const isSample = real.length === 0 && useSample;
   const all = isSample ? sampleTransactions : real;
 
@@ -67,7 +68,7 @@ export default function TransactionsPage() {
         <p className="mt-2 text-sm text-muted">
           {USE_MOCK
             ? "Transaction history appears once the backend is connected."
-            : "Your wallet has no transactions on this network."}
+            : "No recent transfers were found for this wallet."}
         </p>
         {USE_MOCK && (
           <Button onClick={() => setUseSample(true)} variant="secondary" className="mt-5 w-full">

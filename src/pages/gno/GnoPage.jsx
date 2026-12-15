@@ -10,6 +10,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { getNetworkInfo, getRealms } from "@/services/gno/gnoClient";
 import { sampleNetwork, sampleRealms, sampleGnoActivity } from "@/data/mock/sampleGno";
 import { USE_MOCK } from "@/services/api/client";
+import { asArray } from "@/lib/arrays";
 
 const activities = [
   "Swap tokens through realms",
@@ -27,7 +28,7 @@ export default function GnoPage() {
   if (net.loading || realms.loading) return <Card><RowSkeletons rows={3} /></Card>;
   if (realms.error) return <Card><ErrorNotice onRetry={realms.reload} /></Card>;
 
-  const realList = realms.data ?? [];
+  const realList = asArray(realms.data);
   const isSample = realList.length === 0 && useSample;
   const list = isSample ? sampleRealms : realList;
   const info = isSample ? sampleNetwork : net.data;
@@ -84,7 +85,7 @@ export default function GnoPage() {
           ))}
         </ul>
         <p className="mt-3 text-[11px] text-muted">
-          Signing Gno.land transactions needs the Adena wallet integration, which is not connected yet.
+          Calling realms from the wallet is not built yet. Sending GNOT is.
         </p>
       </Card>
 
@@ -92,7 +93,7 @@ export default function GnoPage() {
         <Card className="p-8 text-center">
           <h2 className="text-base font-semibold">No realm data yet</h2>
           <p className="mt-2 text-sm text-muted">
-            {USE_MOCK ? "Realm information appears once the Gno.land connection is built." : "No realms were returned."}
+            {USE_MOCK ? "Realm information appears once the Gno.land connection is configured." : "No realms were returned."}
           </p>
           {USE_MOCK && (
             <Button onClick={() => setUseSample(true)} variant="secondary" className="mt-5 w-full sm:w-auto">
@@ -111,10 +112,10 @@ export default function GnoPage() {
               <h3 className="mt-2 text-sm font-semibold">{r.name}</h3>
               <p className="mt-1 text-xs text-muted">{r.description}</p>
               <p className="mt-3 break-words font-mono text-[11px] text-muted">
-                Functions: {r.functions.join(" · ")}
+                Functions: {(r.functions ?? []).join(" · ")}
               </p>
               <div className="mt-4 flex flex-1 items-end justify-between gap-2">
-                 <span className="text-[11px] text-muted">
+                <span className="text-[11px] text-muted">
                   {r.calls24h == null ? "Calls unavailable" : `${r.calls24h} calls (24h)`}
                 </span>
                 <Button size="sm" variant="secondary" onClick={() => ask(`Explain what the Gno realm ${r.path} does and what to check before calling it`)}>

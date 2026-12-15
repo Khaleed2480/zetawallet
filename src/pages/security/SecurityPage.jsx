@@ -8,10 +8,10 @@ import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
 import { useAlerts } from "@/hooks/useWalletData";
 import { useApprovals } from "@/hooks/useApprovals";
-import { useAsync } from "@/hooks/useAsync";
-import { getChainName } from "@/services/wallet/walletProvider";
+import { useWallet } from "@/hooks/useWallet";
 import { sampleAlerts, sampleApprovals, sampleActivity } from "@/data/mock/sampleSecurity";
 import { USE_MOCK } from "@/services/api/client";
+import { asArray } from "@/lib/arrays";
 import { cn } from "@/lib/cn";
 
 function Stat({ label, value, note, icon: Icon, tone }) {
@@ -27,15 +27,15 @@ function Stat({ label, value, note, icon: Icon, tone }) {
 export default function SecurityPage() {
   const alerts = useAlerts();
   const approvals = useApprovals();
-  const chain = useAsync(() => getChainName(), [], true);
+  const { network } = useWallet();
   const [useSample, setUseSample] = useState(false);
   const [dismissed, setDismissed] = useState([]);
 
   if (alerts.loading || approvals.loading) return <Card><RowSkeletons rows={3} /></Card>;
   if (alerts.error) return <Card><ErrorNotice onRetry={alerts.reload} /></Card>;
 
-  const realAlerts = alerts.data ?? [];
-  const realApprovals = approvals.data ?? [];
+  const realAlerts = asArray(alerts.data);
+  const realApprovals = asArray(approvals.data);
   const isSample = realAlerts.length === 0 && realApprovals.length === 0 && useSample;
 
   const alertList = (isSample ? sampleAlerts : realAlerts).filter((a) => !dismissed.includes(a.id));
@@ -43,26 +43,20 @@ export default function SecurityPage() {
 
   const active = alertList.filter((a) => a.level !== "low").length;
   const unlimited = approvalList.filter((a) => a.unlimited).length;
-  const unsupported = chain.data === "Unsupported network";
 
   if (!isSample && realAlerts.length === 0 && realApprovals.length === 0) {
     return (
       <Card className="mx-auto max-w-md p-8 text-center">
-        <h2 className="text-lg font-semibold">No security data yet</h2>
+        <h2 className="text-lg font-semibold">No security observations</h2>
         <p className="mt-2 text-sm text-muted">
           {USE_MOCK
             ? "Security observations appear once the backend is connected."
-            : "No alerts or risky permissions were found for this wallet."}
+            : "No failed transfers or risky permissions were found for this wallet in the checked window."}
         </p>
         {USE_MOCK && (
           <Button onClick={() => setUseSample(true)} variant="secondary" className="mt-5 w-full">
             <FlaskConical size={15} /> Preview with sample data
           </Button>
-        )}
-        {unsupported && (
-          <p className="mt-4 rounded-lg bg-warning/10 p-3 text-xs text-warning">
-            Your wallet is on a network Zetora Wallet does not support yet.
-          </p>
         )}
       </Card>
     );
@@ -80,7 +74,7 @@ export default function SecurityPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Active alerts" value={active} note={active ? "Review recommended" : "Nothing needs review"} icon={TriangleAlert} tone={active ? "text-warning" : "text-success"} />
         <Stat label="Unlimited allowances" value={unlimited} note="Contracts that can spend all of a token" icon={ShieldCheck} tone={unlimited ? "text-danger" : "text-success"} />
-        <Stat label="Network" value={chain.data ?? "…"} note={unsupported ? "Unsupported network. Switch in your wallet." : "Detected from your wallet"} icon={Network} tone={unsupported ? "text-warning" : undefined} />
+        <Stat label="Network" value={network ? "Onyx" : "—"} note={network?.name ?? "No network selected"} icon={Network} />
       </div>
 
       <Card>
@@ -123,7 +117,7 @@ export default function SecurityPage() {
               </div>
             ))
           ) : (
-            <p className="p-6 text-center text-xs text-muted">Security activity appears once the backend is connected.</p>
+            <p className="p-6 text-center text-xs text-muted">Security activity appears once the backend provides it.</p>
           )}
         </div>
       </Card>

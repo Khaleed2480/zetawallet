@@ -8,8 +8,8 @@ import { RowSkeletons } from "@/components/ui/Skeleton";
 import TokenRow from "@/components/wallet/TokenRow";
 import { useTokens } from "@/hooks/useWalletData";
 import { tokenValue } from "@/lib/portfolio";
+import { asArray } from "@/lib/arrays";
 import { usd, num, pct } from "@/lib/format";
-import { USE_MOCK } from "@/services/api/client";
 import { cn } from "@/lib/cn";
 
 const keyOf = (t) => `${t.symbol}-${t.network}`;
@@ -21,7 +21,7 @@ export default function AssetsPage() {
   const [net, setNet] = useState("All");
   const [selectedKey, setSelectedKey] = useState(null);
 
-  const data = tokens.data ?? [];
+  const data = asArray(tokens.data);
   const networks = useMemo(() => ["All", ...new Set(data.map((t) => t.network))], [data]);
 
   const list = useMemo(() => {
@@ -43,12 +43,6 @@ export default function AssetsPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4">
-      {USE_MOCK && (
-        <p className="rounded-xl border border-line bg-card px-4 py-3 text-xs text-muted">
-          Only your native balance is shown until the backend is connected. Other tokens appear automatically then.
-        </p>
-      )}
-
       <div className="space-y-3">
         <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 focus-within:border-accent">
           <Search size={15} className="shrink-0 text-muted" />
@@ -106,9 +100,9 @@ export default function AssetsPage() {
               <dl className="mt-4 space-y-2.5 text-sm">
                 {[
                   ["Balance", `${num(selected.balance)} ${selected.symbol}`],
-                  ["Price", usd(selected.price)],
-                  ["Estimated value", usd(tokenValue(selected))],
-                  ["24h change", pct(selected.change)],
+                  ["Price", selected.price == null ? "—" : usd(selected.price)],
+                  ["Estimated value", selected.price == null ? "—" : usd(tokenValue(selected))],
+                  ["24h change", selected.change == null ? "—" : pct(selected.change)],
                   ["Network", selected.network],
                   ["Contract", selected.contract ?? "Native coin"],
                 ].map(([k, v]) => (

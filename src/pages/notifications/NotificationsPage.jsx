@@ -8,6 +8,7 @@ import { RowSkeletons } from "@/components/ui/Skeleton";
 import { useNotifications } from "@/hooks/useNotifications";
 import { sampleNotifications } from "@/data/mock/sampleNotifications";
 import { USE_MOCK } from "@/services/api/client";
+import { asArray } from "@/lib/arrays";
 import { cn } from "@/lib/cn";
 
 const kinds = {
@@ -27,7 +28,7 @@ export default function NotificationsPage() {
   const [filter, setFilter] = useState("all");
   const [readIds, setReadIds] = useState([]);
 
-  const real = notes.data ?? [];
+  const real = asArray(notes.data);
   const isSample = real.length === 0 && useSample;
   const all = (isSample ? sampleNotifications : real).map((n) => ({ ...n, read: n.read || readIds.includes(n.id) }));
   const list = all.filter((n) => filter === "all" || (filter === "unread" ? !n.read : n.kind === filter));

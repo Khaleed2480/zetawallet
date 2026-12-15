@@ -11,6 +11,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { sendRevoke } from "@/services/wallet/walletProvider";
 import { sampleApprovals } from "@/data/mock/sampleSecurity";
 import { USE_MOCK } from "@/services/api/client";
+import { asArray } from "@/lib/arrays";
 import { shortAddress } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -24,7 +25,7 @@ export default function ApprovalsPage() {
   const [msg, setMsg] = useState("");
   const [hidden, setHidden] = useState([]);
 
-  const real = approvals.data ?? [];
+  const real = asArray(approvals.data);
   const isSample = real.length === 0 && useSample;
   const all = (isSample ? sampleApprovals : real).filter((a) => !hidden.includes(a.id));
   const list = onlyUnlimited ? all.filter((a) => a.unlimited) : all;
@@ -120,7 +121,7 @@ export default function ApprovalsPage() {
             {isSample && <p className="mt-2 text-warning">Sample data: revoking is disabled.</p>}
           </>
         )}
-        {phase === "waiting" && <p>Open MetaMask and approve or reject the request. Zetora Wallet cannot sign for you.</p>}
+        {phase === "waiting" && <p>Open your wallet and approve or reject the request. Zetora Wallet cannot sign for you.</p>}
         {phase === "success" && (
           <p className="flex items-start gap-2"><CircleCheck size={16} className="mt-0.5 shrink-0 text-success" /> Your wallet sent it. The permission is removed once the transaction confirms.</p>
         )}
