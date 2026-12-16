@@ -1,3 +1,6 @@
+// The server refuses longer history entries.
+const HISTORY_LIMIT = 600;
+
 const API_URL = (import.meta.env.VITE_API_URL || "https://zetawallet-backend.onrender.com").replace(/\/$/, "");
 
 async function post(path, body) {
@@ -16,9 +19,9 @@ export async function sendMessage({ message, history, context }) {
   const res = await post("/ai/chat", {
     message,
     history: history
-      .filter((m) => !m.error && m.text)
+      .filter((m) => !m.error && m.text?.trim())
       .slice(-10)
-      .map((m) => ({ role: m.role === "ai" ? "assistant" : "user", text: m.text })),
+      .map((m) => ({ role: m.role === "ai" ? "assistant" : "user", text: m.text.trim().slice(0, HISTORY_LIMIT) })),
     context: { walletAddress: context?.address ?? null, network: "gno", tokenBalances: [] },
   });
 

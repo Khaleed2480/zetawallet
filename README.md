@@ -87,11 +87,11 @@ frontend/
       safety/        The transaction scanner
       wallet/        Encrypted key storage and site sign in
   examples/connect/  A small site for testing the connection
-backend/             Django API, API examples, and catalog Realm source
+backend/             Django API for the AI chat, with tests and examples
 docs/                Review guide and demo script
 ```
 
-The Django backend and its local setup, API contracts, and deployment notes are in [backend/README.md](backend/README.md).
+The chat server never receives a key, and commands, checks and swaps work without it. The Django backend and its local setup, API contracts, and deployment notes are in [backend/README.md](backend/README.md).
 
 ## How it works
 
@@ -155,4 +155,4 @@ Tried on 15 December 2026 with a public test account. No transaction was approve
 
 ## Built with
 
-React, Vite and Tailwind CSS for the app. Gno for the contract. The official Gno.land JavaScript client for keys and signing.
+React, Vite and Tailwind CSS for the app. Django for the chat server. Gno for the contract. The official Gno.land JavaScript client for keys and signing.

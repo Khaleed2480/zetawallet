@@ -11,8 +11,9 @@ from .tests import ADDRESS
 @override_settings(OPENROUTER_API_KEY="", CHAT_REQUESTS_PER_MINUTE=12)
 class ChatTests(SimpleTestCase):
     def setUp(self):
-        caches["chat_limits"].clear()
-        self.addCleanup(caches["chat_limits"].clear)
+        for name in ("chat_limits", "default"):
+            caches[name].clear()
+            self.addCleanup(caches[name].clear)
 
     def post(self, message, **extra):
         return self.client.post("/ai/chat", {"message": message, **extra}, content_type="application/json")
@@ -50,11 +51,10 @@ class ChatTests(SimpleTestCase):
 
     @override_settings(
         OPENROUTER_API_KEY="test-server-key",
-        OPENROUTER_MODEL="google/gemini-3.1-flash-lite",
-        OPENROUTER_PROVIDER="google-vertex",
     )
-    @patch("app.chat.urlopen")
-    def test_provider_receives_only_validated_text_with_no_wallet_context(self, open_url):
+    @patch("app.ai_models.free_models", return_value=["vendor/model:free"])
+    @patch("app.ai_models.urlopen")
+    def test_provider_receives_only_validated_text_with_no_wallet_context(self, open_url, free_models):
         upstream = MagicMock()
         upstream.__enter__.return_value.read.return_value = json.dumps({
             "choices": [{"message": {"content": "**Gas** pays for executing a transaction."}}],
@@ -68,11 +68,10 @@ class ChatTests(SimpleTestCase):
         self.assertNotIn(ADDRESS.encode(), provider_request.data)
         self.assertNotIn(b"999", provider_request.data)
         payload = json.loads(provider_request.data)
-        self.assertEqual(payload["model"], "google/gemini-3.1-flash-lite")
-        self.assertEqual(payload["provider"], {"only": ["google-vertex"]})
+        self.assertEqual(payload["model"], "vendor/model:free")
 
     @override_settings(OPENROUTER_API_KEY="test-server-key")
-    @patch("app.chat.urlopen")
+    @patch("app.ai_models.urlopen")
     def test_credential_like_input_and_unknown_roles_are_rejected(self, open_url):
         mnemonic_text = " ".join(["abandon"] * 11 + ["about"])
         self.assertEqual(self.post(mnemonic_text).status_code, 422)
@@ -92,9 +91,18 @@ class ChatTests(SimpleTestCase):
     @override_settings(OPENROUTER_API_KEY="test-server-key")
     @patch("app.chat.provider_answer", side_effect=chat.ProviderUnavailable)
     def test_provider_failure_is_json(self, provider):
-        result = self.post("Explain gas fees")
+        result = self.post("Write me a poem")
         self.assertEqual(result.status_code, 502)
         self.assertEqual(result.json()["error"]["code"], "chat_provider_unavailable")
+
+    @override_settings(OPENROUTER_API_KEY="test-server-key")
+    @patch("app.chat.provider_answer")
+    def test_provider_failure_falls_back_to_a_matching_reference(self, provider):
+        for failure in (chat.ProviderUnavailable("provider_model_unavailable"), chat.QuotaExceeded(60)):
+            provider.side_effect = failure
+            result = self.post("What are gas fees?")
+            self.assertEqual(result.status_code, 200)
+            self.assertIn("Source", result.json()["text"])
 
 
 @override_settings(GNO_REVIEW_CATALOG_REALM="")
