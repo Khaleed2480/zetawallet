@@ -108,7 +108,7 @@ The chat server never receives a key, and commands, checks and swaps work withou
 - The AI gets its own Gno.land session key with a cap, an end date and a short list of allowed actions. The network enforces all three, fees included.
 - Only a clear order that you type yourself can spend. Suggested buttons and replies from the chat server cannot.
 - Every order is checked first. Any real warning stops it and hands it to you.
-- Selling tokens always needs your approval, because the network cap counts GNOT only. For the same reason, wrapped GNOT you already hold is not protected by the cap.
+- Selling is a separate choice, off by default. The network cap counts GNOT only, so a sale is signed by the main wallet under the app's own checks: you must type the order, the price must match the market, and the GNOT returns to you. For the same reason, wrapped GNOT you already hold is not protected by the cap.
 - The hours are kept by the app, not by the network.
 
 ### Zetora Guard

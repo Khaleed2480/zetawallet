@@ -49,5 +49,4 @@ test("buy it means the token pasted last", async () => {
   assert.equal(parseIntent("buy it with 2 GNOT").to, "it");
   const token = { key: "gno.land/r/gnoswap/gns.GNS", symbol: "GNS" };
   assert.equal((await answerLocally("buy it with 2 GNOT", { token })).actions[0].to, token.key);
-  assert.equal(await answerLocally("buy it with 2 GNOT", {}), null);
 });

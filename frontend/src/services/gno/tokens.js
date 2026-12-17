@@ -22,11 +22,16 @@ async function getJson(url) {
   return (await res.json()).data ?? [];
 }
 
+// Pictures load only from the public list GnoSwap uses, so a token cannot point the wallet at its own server.
+const LOGOS = "https://raw.githubusercontent.com/onbloc/gno-token-resource/";
+export const logoOf = (url) => (typeof url === "string" && url.startsWith(LOGOS) && !/\.\.|[?#%\\]/.test(url) ? url : null);
+
 const tokenOf = (t) => ({
   key: String(t.path),
   symbol: String(t.symbol).slice(0, 12),
   name: String(t.name).slice(0, 40),
   decimals: Number.isInteger(t.decimals) ? t.decimals : 6,
+  logo: logoOf(t.logoURI),
 });
 
 // Live GnoSwap pools that hold liquidity.
@@ -49,6 +54,7 @@ export const getPrices = (network) =>
       if (usd > 0) {
         prices[p.path] = {
           usd,
+          pool: Number(p.liquidity) || 0,
           change: before ? ((usd - before) / before) * 100 : null,
           past: { "1h": past("price1h"), "1d": before, "7d": past("price7d"), "30d": past("price30d") },
         };
@@ -57,21 +63,23 @@ export const getPrices = (network) =>
     return prices;
   }).catch(() => ({}));
 
+const palette = ["#F97316", "#2DD4BF", "#F5C451", "#7DB7FF", "#E58FB8", "#9ADE7B"];
+export const GNOT = { key: "ugnot", symbol: "GNOT", name: "Gno.land", decimals: 6, color: palette[0], logo: `${LOGOS}refs/heads/main/gno-native/images/ugnot.svg` };
+
+// Every token with a GnoSwap pool. Each keeps the same color on every screen.
 export async function listTokens(network) {
   const tokens = new Map();
   for (const pool of await getPools(network)) {
     tokens.set(pool.a.key, pool.a);
     tokens.set(pool.b.key, pool.b);
   }
-  return [...tokens.values()];
+  return [...tokens.values()].map((token, i) => ({ ...token, color: palette[(i + 1) % palette.length] }));
 }
 
 export async function getTokenBalance(network, key, address) {
   const [value] = await evaluate(network, COMMON, `BalanceOf(${quote(key)}, address(${quote(address)}))`);
   return BigInt(value ?? 0);
 }
-
-const palette = ["#F97316", "#2DD4BF", "#F5C451", "#7DB7FF", "#E58FB8", "#9ADE7B"];
 
 // GNOT plus every listed token this account holds. Token reads that fail are skipped.
 export async function getHoldings(network, address) {
@@ -80,7 +88,7 @@ export async function getHoldings(network, address) {
     listTokens(network).catch(() => []),
     network.isMainnet ? getPrices(network) : {},
   ]);
-  const row = (token, units, price, index) => ({
+  const row = (token, units, price) => ({
     symbol: token.symbol,
     name: token.name,
     key: token.key,
@@ -92,14 +100,15 @@ export async function getHoldings(network, address) {
     decimals: token.decimals,
     price: price?.usd ?? null,
     change: price?.change ?? null,
-    color: palette[index % palette.length],
+    color: token.color,
+    logo: token.logo,
     balanceState: "current",
   });
   const held = await Promise.all(
     tokens.map((t) => getTokenBalance(network, t.key, address).then((units) => ({ t, units }), () => null))
   );
   return [
-    row({ symbol: "GNOT", name: "Gno.land", key: "ugnot", decimals: 6 }, gnot, prices.ugnot, 0),
-    ...held.filter((h) => h && h.units > 0n).map((h, i) => row(h.t, h.units, prices[h.t.key], i + 1)),
+    row(GNOT, gnot, prices.ugnot),
+    ...held.filter((h) => h && h.units > 0n).map((h) => row(h.t, h.units, prices[h.t.key])),
   ];
 }

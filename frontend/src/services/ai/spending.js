@@ -1,6 +1,7 @@
 import { ROUTER, WUGNOT } from "../gno/gnoswap.js";
 import { aiWalletFor, getSession, remainingOf } from "../gno/session.js";
 import { fromUnits, toUnits } from "../gno/units.js";
+import { AMOUNT, parseBuy } from "./buyWords.js";
 import { isValidAddress } from "../../lib/address.js";
 
 const KEY = "zetora-ai-spending";
@@ -50,22 +51,21 @@ export function inHours({ fromHour, toHour }, now = new Date()) {
 
 export const hourText = (hour) => `${String(hour).padStart(2, "0")}:00`;
 
-const AMOUNT = "(\\d+(?:\\.\\d+)?|\\.\\d+)";
-const TOKEN = "(gno\\.land/r/[\\w./-]*\\w|[a-z]\\w*)";
-const command = (body) => new RegExp(`^(?:please\\s+)?${body}(?:\\s+please)?\\s*[.!]?$`, "i");
-const SEND = command(`(?:send|transfer|pay)\\s+${AMOUNT}\\s*gnot\\s+to\\s+(g1[a-z0-9]{38})`);
-const SWAP = command(`(?:swap|convert|exchange|trade)\\s+${AMOUNT}\\s*gnot\\s+(?:to|for|into)\\s+${TOKEN}`);
-const BUY = command(`buy\\s+(?:some\\s+)?${TOKEN}\\s+(?:with|for|using)\\s+${AMOUNT}\\s*gnot`);
+const SEND = new RegExp(`^(?:please\\s+)?(?:send|transfer|pay)\\s+(${AMOUNT})\\s*gnots?\\s+to\\s+(g1[a-z0-9]{38})(?:\\s+please)?\\s*[.!]?$`, "i");
 
 // Only a message that is nothing but a clear order may spend. Questions and conditions never match.
 export function parseOrder(message) {
   const text = message.trim();
   const send = SEND.exec(text);
   if (send) return { type: "send", amount: send[1], to: send[2].toLowerCase() };
-  const swap = SWAP.exec(text);
-  if (swap) return { type: "buy", amount: swap[1], symbol: swap[2] };
-  const buy = BUY.exec(text);
-  if (buy) return { type: "buy", amount: buy[2], symbol: buy[1] };
+  const buy = parseBuy(text, true);
+  return buy && { type: "buy", ...(buy.usd ? { usd: buy.usd } : { amount: buy.amount }), symbol: buy.token };
+}
+
+// Why the AI may not act at this time, or null.
+export function timeRefusal(settings, session, now = new Date()) {
+  if (session.expiresAt && session.expiresAt * 1000 <= now.getTime()) return "Your permission for AI spending has ended.";
+  if (!inHours(settings, now)) return `It is outside the hours you set, ${hourText(settings.fromHour)} to ${hourText(settings.toHour)}.`;
   return null;
 }
 
@@ -76,8 +76,8 @@ export function refusalFor(order, settings, session, now = new Date()) {
   if (order.type === "send" && !settings.canSend) return "You have not allowed me to send GNOT.";
   if (order.type === "buy" && !settings.canBuy) return "You have not allowed me to buy tokens.";
   if (order.type === "send" && !isValidAddress(order.to)) return "That address has a typing mistake in it.";
-  if (session.expiresAt && session.expiresAt * 1000 <= now.getTime()) return "Your permission for AI spending has ended.";
-  if (!inHours(settings, now)) return `It is outside the hours you set, ${hourText(settings.fromHour)} to ${hourText(settings.toHour)}.`;
+  const late = timeRefusal(settings, session, now);
+  if (late) return late;
   const left = remainingOf(session, now.getTime() / 1000);
   if (amount > left) return `That is over your AI limit. I can still spend ${fromUnits(left)} GNOT, fees included.`;
   return null;

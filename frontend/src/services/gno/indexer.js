@@ -60,20 +60,20 @@ export async function getHistory(network, address) {
   return rows.map((tx) => ({ ...tx, time: blockTimes.get(`${network.id} ${tx.block_height}`) ?? null }));
 }
 
-const APPROVES = `query Approves($me: String!, $after: Int!) {
+const APPROVES = `query Approves($me: String!, $after: Int!, $before: Int!) {
   getTransactions(
-    where: { success: { eq: true }, block_height: { gt: $after }, messages: { route: { eq: "vm" }, value: { MsgCall: { caller: { eq: $me }, func: { eq: "Approve" } } } } }
+    where: { success: { eq: true }, block_height: { gt: $after, lt: $before }, messages: { route: { eq: "vm" }, value: { MsgCall: { caller: { eq: $me }, func: { eq: "Approve" } } } } }
     order: { heightAndIndex: DESC }
     limit: 200
   ) { block_height messages { value { __typename ... on MsgCall { caller pkg_path func args } } } }
 }`;
 
 export const getLatestHeight = async (network) => (await queryIndexer(network, "{ latestBlockHeight }")).latestBlockHeight;
-export const recentStart = (latest) => Math.max(0, latest - HISTORY_BLOCKS);
+const recentStart = (latest) => Math.max(0, latest - HISTORY_BLOCKS);
 
-// Every token and spender pair this account approved directly after a block.
-export async function getApprovalCalls(network, address, after) {
-  const { getTransactions } = await queryIndexer(network, APPROVES, { me: address, after });
+// Every token and spender pair this account approved directly, after one block and up to another.
+export async function getApprovalCalls(network, address, after, upTo) {
+  const { getTransactions } = await queryIndexer(network, APPROVES, { me: address, after, before: upTo + 1 });
   const pairs = new Map();
   for (const tx of getTransactions ?? []) {
     for (const { value } of tx.messages) {

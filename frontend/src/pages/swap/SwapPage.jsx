@@ -5,19 +5,19 @@ import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
+import TokenPicker from "@/components/wallet/TokenPicker";
 import TransactionReview from "@/components/wallet/TransactionReview";
 import { useAsync } from "@/hooks/useAsync";
 import { useTokens } from "@/hooks/useWalletData";
 import { useWallet } from "@/hooks/useWallet";
-import { getPrices, listTokens } from "@/services/gno/tokens";
+import { getPrices, GNOT, listTokens } from "@/services/gno/tokens";
 import { NATIVE, quoteSwap, swapMessages, WUGNOT_KEY } from "@/services/gno/gnoswap";
 import { fromUnits, toUnits } from "@/services/gno/units";
-import { usd } from "@/lib/format";
+import { num, price, usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 const field = "h-12 min-w-0 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:border-accent";
 const slippages = [["0.5%", 50n], ["1%", 100n], ["3%", 300n]];
-const GNOT = { key: NATIVE, symbol: "GNOT", name: "Gno.land", decimals: 6 };
 // Left in the wallet by Max. A first swap locks a deposit of about 1.9 GNOT and costs a fee.
 const KEEP = 2_500_000n;
 const tidy = (text) => (text.includes(".") ? text.slice(0, text.indexOf(".") + 7) : text);
@@ -85,11 +85,14 @@ function SwapForm({ tokens, initial }) {
   const review = () =>
     setMessages(swapMessages({ address, from, to, amount: units, route: quote.route, minimum, deadline: Math.floor(Date.now() / 1000) + 900 }));
 
-  const select = (value, onChange, label) => (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={cn(field, "w-32 shrink-0 font-semibold")}>
-      {tokens.map((t) => <option key={t.key} value={t.key}>{t.symbol}</option>)}
-    </select>
-  );
+  // Choosing the token already on the other side swaps the two sides.
+  const pickFrom = (key) => { if (key === to) setTo(from); if (key !== from) setAmount(""); setFrom(key); };
+  const pickTo = (key) => { if (key === from) { setFrom(to); setAmount(""); } setTo(key); };
+  const choices = tokens.map((t) => {
+    const mine = holdings.data?.find((h) => h.key === t.key);
+    const rate = prices.data?.[t.key]?.usd;
+    return { ...t, balance: mine ? num(mine.balance) : "", note: rate ? price(rate) : "" };
+  });
 
   return (
     <Card className="space-y-3 p-5">
@@ -108,7 +111,7 @@ function SwapForm({ tokens, initial }) {
         </div>
         <div className="flex gap-2">
           <input aria-label="Amount to pay" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.0" className={cn(field, "flex-1 font-mono text-lg")} />
-          {select(from, setFrom, "Token to pay")}
+          <TokenPicker tokens={choices} value={from} onChange={pickFrom} label="Token to pay" className="w-36 shrink-0" />
         </div>
         <p className={cn("mt-1 min-h-4 text-xs", invalid || tooMuch ? "text-danger" : "text-muted")}>{invalid ? "Enter a number above 0." : tooMuch ? "That is more than you have." : worth(from, units)}</p>
       </div>
@@ -129,7 +132,7 @@ function SwapForm({ tokens, initial }) {
           <output className={cn(field, "flex flex-1 items-center font-mono text-lg")}>
             {quote.phase === "loading" ? <Loader2 size={16} className="animate-spin text-accent" /> : quote.phase === "ready" ? tidy(fromUnits(quote.received, tokenOf(to).decimals)) : "0.0"}
           </output>
-          {select(to, setTo, "Token to get")}
+          <TokenPicker tokens={choices} value={to} onChange={pickTo} label="Token to get" className="w-36 shrink-0" />
         </div>
         <p className={cn("mt-1 min-h-4 text-xs", quote.phase === "ready" ? "text-muted" : "text-danger")}>
           {same ? "Choose two different tokens." : quote.phase === "none" ? "No pool can fill this trade right now. Try a smaller amount." : quote.phase === "error" ? "Could not get a price. Try again in a moment." : quote.phase === "ready" ? worth(to, quote.received) : ""}
@@ -153,8 +156,8 @@ function SwapForm({ tokens, initial }) {
           <dd className="font-mono">{quote.phase === "ready" ? `${tidy(fromUnits(minimum, tokenOf(to).decimals))} ${tokenOf(to).symbol}` : "Enter an amount"}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-muted">Network fee and deposit</dt>
-          <dd>Shown in the next step</dd>
+          <dt className="text-muted">Network fee</dt>
+          <dd>Shown next</dd>
         </div>
       </dl>
       {to === NATIVE && <p className="text-xs text-muted">Any extra above the minimum arrives as wugnot, the wrapped form of GNOT.</p>}

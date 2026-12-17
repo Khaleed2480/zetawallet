@@ -1,3 +1,4 @@
+import { ArrowDownLeft, ArrowUpRight, Send } from "lucide-react";
 import Card from "@/components/ui/Card";
 import { hourText } from "@/services/ai/spending";
 import { toUnits } from "@/services/gno/units";
@@ -8,11 +9,14 @@ export const periods = [[HOUR, "Every hour"], [24 * HOUR, "Every day"], [7 * 24 
 export const lengths = [[1, "1 day"], [7, "7 days"], [30, "30 days"]];
 const hours = Array.from({ length: 24 }, (_, h) => h);
 
-export const defaults = { cap: "10", period: 24 * HOUR, days: 7, canBuy: true, canSend: false, fromHour: 0, toHour: 0 };
+export const defaults = { cap: "10", period: 24 * HOUR, days: 7, canBuy: true, canSell: false, canSend: false, fromHour: 0, toHour: 0 };
+
+// Only these are stored on Gno.land. The other choices are kept by this app and change for free.
+export const needsNewKey = (form, saved) => ["cap", "period", "days", "canBuy", "canSend"].some((name) => form[name] !== saved?.[name]);
 
 export function problemWith(form) {
   if (!toUnits(form.cap)) return "Enter a limit above 0.";
-  if (!form.canBuy && !form.canSend) return "Choose at least one thing the AI may do.";
+  if (!form.canBuy && !form.canSend) return "Turn on buying or sending. Selling works together with one of them.";
   return null;
 }
 
@@ -27,14 +31,17 @@ function Select({ label, value, onChange, options }) {
   );
 }
 
-function Check({ checked, onChange, title, detail }) {
+function Choice({ icon: Icon, checked, onChange, title, detail }) {
   return (
-    <label className="flex min-h-11 items-start gap-3 rounded-xl bg-surface p-3">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1" />
-      <span>
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-muted has-checked:border-accent has-checked:bg-accent/8">
+      <span className={`grid size-9 shrink-0 place-items-center rounded-lg transition-colors ${checked ? "bg-accent/15 text-accent" : "bg-elevated text-muted"}`}>
+        <Icon size={16} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{title}</span>
         <span className="block text-xs text-muted">{detail}</span>
       </span>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 }
@@ -55,9 +62,10 @@ export default function SpendingForm({ form, onChange, children }) {
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="mb-1 text-xs text-muted">What it may do</legend>
-        <Check checked={form.canBuy} onChange={set("canBuy")} title="Buy tokens with GNOT" detail="On GnoSwap. The tokens go to your wallet." />
-        <Check checked={form.canSend} onChange={set("canSend")} title="Send GNOT to people" detail="More risky. A sent payment cannot be taken back." />
+        <legend className="mb-2 text-xs text-muted">What it may do</legend>
+        <Choice icon={ArrowDownLeft} checked={form.canBuy} onChange={set("canBuy")} title="Buy tokens with GNOT" detail="On GnoSwap. The tokens go to your wallet." />
+        <Choice icon={ArrowUpRight} checked={!!form.canSell} onChange={set("canSell")} title="Sell tokens for GNOT" detail="When you say sell it. The GNOT comes back to your wallet." />
+        <Choice icon={Send} checked={form.canSend} onChange={set("canSend")} title="Send GNOT to people" detail="More risky. A sent payment cannot be taken back." />
       </fieldset>
 
       <div>

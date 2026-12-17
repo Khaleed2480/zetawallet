@@ -13,6 +13,16 @@ test("commands are understood", () => {
   assert.deepEqual(parseIntent("is gno.land/r/demo/game safe?"), { type: "check", target: "gno.land/r/demo/game" });
 });
 
+test("the usual ways to ask for a token all work", () => {
+  for (const text of ["buy 1 GNOT worth of GNS", "Buy me 1 gnot of gns", "spend 1 GNOT on GNS", "use 1 gnot to buy GNS", "buy GNS for 1gnot", "i want to buy 1 GNOT worth of GNS"]) {
+    assert.deepEqual(parseIntent(text), { type: "swap", amount: "1", from: "GNOT", to: "GNS" }, text);
+  }
+  assert.deepEqual(parseIntent("buy 1 GNS"), { type: "ask", symbol: "GNS", count: "1" });
+  assert.deepEqual(parseIntent("buy $20 worth of this token"), { type: "swap", amount: undefined, usd: "20", from: "GNOT", to: "this" });
+  assert.deepEqual(parseIntent("buy 5 dollars of gno.land/r/gnoswap/gns.GNS").to, "gno.land/r/gnoswap/gns.GNS");
+  for (const text of ["show tokens", "what tokens can I buy?", "trending tokens", "list all tokens"]) assert.equal(parseIntent(text)?.type, "tokens", text);
+});
+
 test("balance questions are answered from the chain", () => {
   for (const text of ["Check my wallet balance", "what is my balance?", "How much GNOT do I have"]) assert.equal(parseIntent(text)?.type, "balance");
 });

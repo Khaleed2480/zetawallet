@@ -1,16 +1,6 @@
+import TokenLogo from "./TokenLogo";
 import { num, usd, pct } from "@/lib/format";
 import { tokenValue } from "@/lib/portfolio";
-
-export function TokenLogo({ token, size = 36 }) {
-  return (
-    <div
-      className="grid shrink-0 place-items-center rounded-full text-[10px] font-bold"
-      style={{ width: size, height: size, color: token.color, backgroundColor: `${token.color}1F` }}
-    >
-      {token.symbol.slice(0, 4)}
-    </div>
-  );
-}
 
 export default function TokenRow({ token }) {
   const priced = token.price != null;

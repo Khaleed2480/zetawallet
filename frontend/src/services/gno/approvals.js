@@ -1,4 +1,4 @@
-import { getApprovalCalls, getLatestHeight, recentStart } from "./indexer.js";
+import { getApprovalCalls, getLatestHeight } from "./indexer.js";
 import { callMessage } from "./messages.js";
 import { evaluate, quote } from "./rpc.js";
 import { listTokens } from "./tokens.js";
@@ -7,12 +7,15 @@ import { fromUnits } from "./units.js";
 
 const UNLIMITED = 1n << 62n;
 
+// The history server is too slow to search every block in one request.
+const STEP = 500_000;
+
 const savedKey = (network, address) => `zetora-approvals ${network.id} ${address}`;
 
 function readSaved(network, address) {
   try {
     const saved = JSON.parse(localStorage.getItem(savedKey(network, address)));
-    return Array.isArray(saved?.calls) && Number.isInteger(saved.height) ? saved : null;
+    return Array.isArray(saved?.calls) && Number.isInteger(saved.height) && Number.isInteger(saved.from) ? saved : null;
   } catch {
     return null;
   }
@@ -21,22 +24,41 @@ function readSaved(network, address) {
 // Newest first, one entry for each token and spender.
 export const mergeCalls = (...lists) => [...new Map(lists.flat().reverse().map((call) => [call.id, call])).values()].reverse();
 
+// Searches from the newest block down, one step at a time. done = { height, from, calls } says what was searched.
+// Each step is saved, so a search that fails carries on from there next time.
+export async function searchCalls({ search, latest, done, onStep }) {
+  const step = (after, upTo) => search(after, upTo).catch(() => search(after, upTo));
+  let state = done && done.height <= latest ? done : { height: latest, from: latest, calls: [] };
+  while (state.height < latest) {
+    const upTo = Math.min(latest, state.height + STEP);
+    state = { ...state, height: upTo, calls: mergeCalls(await step(state.height, upTo), state.calls) };
+    await onStep(state);
+  }
+  while (state.from > 0) {
+    const after = Math.max(0, state.from - STEP);
+    state = { ...state, from: after, calls: mergeCalls(state.calls, await step(after, state.from)) };
+    await onStep(state);
+  }
+  return state.calls;
+}
+
 // Finds past Approve calls, then asks each token what is still allowed right now.
 // Old blocks never change, so each one is searched once and the public result is remembered.
-export async function getApprovals(network, address, onRecent) {
-  const saved = readSaved(network, address);
+export async function getApprovals(network, address, onPart) {
+  const done = readSaved(network, address);
   const latest = await getLatestHeight(network);
-  let calls;
-  if (saved) {
-    calls = mergeCalls(await getApprovalCalls(network, address, Math.min(saved.height, latest)), saved.calls);
-  } else {
-    const all = getApprovalCalls(network, address, 0);
-    all.catch(() => {}); // handled below, after the recent part is shown
-    const recent = await getApprovalCalls(network, address, recentStart(latest)).catch(() => null);
-    if (recent) onRecent?.(await stillAllowed(network, address, recent));
-    calls = await all;
-  }
-  localStorage.setItem(savedKey(network, address), JSON.stringify({ height: latest, calls }));
+  let shown = -1;
+  const calls = await searchCalls({
+    latest,
+    done,
+    search: (after, upTo) => getApprovalCalls(network, address, after, upTo),
+    onStep: async (state) => {
+      localStorage.setItem(savedKey(network, address), JSON.stringify(state));
+      if (state.from === 0 || state.calls.length === shown) return;
+      shown = state.calls.length;
+      onPart?.(await stillAllowed(network, address, state.calls));
+    },
+  });
   return stillAllowed(network, address, calls);
 }
 

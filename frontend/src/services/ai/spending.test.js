@@ -17,12 +17,13 @@ test("clear orders are read", () => {
   assert.deepEqual(parseOrder(`Send 1.5 GNOT to ${to}.`), { type: "send", amount: "1.5", to });
   assert.deepEqual(parseOrder("please swap 2 gnot to GNS"), { type: "buy", amount: "2", symbol: "GNS" });
   assert.deepEqual(parseOrder("Buy some GNS with 2 GNOT"), { type: "buy", amount: "2", symbol: "GNS" });
+  for (const text of ["buy 1 GNOT worth of GNS", "spend 1 GNOT on GNS", "use 1 GNOT to buy GNS"]) assert.deepEqual(parseOrder(text), { type: "buy", amount: "1", symbol: "GNS" }, text);
 });
 
 test("questions, conditions and vague text never spend", () => {
   for (const text of [
     "what happens if I swap 2 GNOT to GNS?", "swap 2 GNOT to GNS if the price drops", "do not send 5 GNOT to " + to,
-    `send 5 to ${to}`, `send 5 GNOT to ${to} tomorrow`, "swap 5 GNS to GNOT", "sell 5 GNS", "buy GNS", `send 1 GNOT to ${to}\nsend 9 GNOT to ${to}`,
+    `send 5 to ${to}`, `send 5 GNOT to ${to} tomorrow`, "swap 5 GNS to GNOT", "sell 5 GNS", "buy GNS", "buy 5 GNS", "should I buy 1 GNOT worth of GNS?", "buy 1 GNOT worth of GNS if it drops", "i want to buy 1 GNOT worth of GNS", `send 1 GNOT to ${to}\nsend 9 GNOT to ${to}`,
   ]) assert.equal(parseOrder(text), null, text);
 });
 
@@ -72,5 +73,5 @@ test("a refused order falls back to the approval screen", async () => {
   const reply = await answerLocally("swap 2 GNOT to GNS", { spend: async () => ({ done: false, reason: "Over the limit." }) });
   assert.match(reply.text, /^Over the limit\./);
   assert.equal(reply.actions[0].type, "OPEN_SWAP");
-  assert.deepEqual(parseIntent("Sell 5 GNS"), { type: "swap", amount: "5", from: "GNS", to: "GNOT" });
+  assert.deepEqual(parseIntent("Sell 5 GNS"), { type: "sell", part: "5", token: "GNS", to: "GNOT" });
 });

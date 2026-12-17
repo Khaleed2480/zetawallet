@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
+import TokenPicker from "@/components/wallet/TokenPicker";
 import TransactionReview from "@/components/wallet/TransactionReview";
 import UnlockForm from "@/components/wallet/UnlockForm";
 import { useWallet } from "@/hooks/useWallet";
@@ -11,7 +12,8 @@ import { sendMessage, tokenCall } from "@/services/gno/messages";
 import { NATIVE } from "@/services/gno/gnoswap";
 import { fromUnits, toUnits } from "@/services/gno/units";
 import { isValidAddress } from "@/lib/address";
-import { usd } from "@/lib/format";
+import { num, usd } from "@/lib/format";
+import { tokenValue } from "@/lib/portfolio";
 
 const field = "h-12 w-full min-w-0 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:border-accent";
 const FEE_ROOM = 50_000n; // kept aside by the Max button for the network fee
@@ -71,6 +73,8 @@ export default function SendPanel() {
   const amountError = !amount ? "" : units === null || units <= 0n ? `Enter an amount above 0, with up to ${decimals} decimals.` : balance !== null && units > balance ? "That is more than your balance." : "";
   const ready = token && recipient && units && !addressError && !amountError;
 
+  const choices = held.map((t) => ({ key: t.key, symbol: t.symbol, name: t.name, color: t.color, logo: t.logo, balance: num(t.balance), note: t.price ? usd(tokenValue(t)) : "" }));
+
   const review = () =>
     setPending({
       title: `Send ${amount} ${symbol}`,
@@ -86,13 +90,11 @@ export default function SendPanel() {
 
       {missing && <p className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs">You do not hold {wanted} on {network.name}. Choose a token you have.</p>}
 
-      <label className="block text-xs text-muted">
-        Token
-        <select value={token?.key ?? ""} onChange={(e) => { setWanted(e.target.value); setAmount(""); }} className={`${field} mt-1 font-semibold text-ink`}>
-          {!token && <option value="">Choose a token</option>}
-          {held.map((t) => <option key={t.key} value={t.key}>{t.symbol}, you have {t.balanceText}</option>)}
-        </select>
-      </label>
+      <div className="text-xs text-muted">
+        <p className="mb-1">Token</p>
+        <TokenPicker tokens={choices} value={token?.key} onChange={(key) => { setWanted(key); setAmount(""); }} label="Token to send" className="w-full" />
+        {token && <p className="mt-1">You have {token.balanceText} {symbol}</p>}
+      </div>
 
       <label className="block text-xs text-muted">
         Recipient address

@@ -13,7 +13,7 @@ const words = {
 };
 
 const guide = {
-  text: "The online AI is not answering right now. I can still do these from your wallet:",
+  text: "I did not understand that, and the online AI is not answering right now. These always work:\n\n- **Buy GNS with 1 GNOT**\n- **Sell half my GNS**\n- **What is the price of GNS?**\n- **Explain my latest transaction**\n- **Is gno.land/r/gnoswap/router safe?**",
   followUps: ["Check my wallet balance", "Explain my latest transaction", "Swap 1 GNOT to GNS", "What is a gas fee?"],
 };
 

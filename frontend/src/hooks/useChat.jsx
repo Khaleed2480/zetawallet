@@ -3,6 +3,7 @@ import { useWallet } from "@/hooks/useWallet";
 import { useTokens } from "@/hooks/useWalletData";
 import { sendMessage } from "@/services/ai/aiClient";
 import { answerLocally } from "@/services/ai/intents";
+import { completeAnswer } from "@/services/ai/buyWords";
 import { answerOffline } from "@/services/ai/offline";
 import { spendWithAi } from "@/services/ai/spend";
 import { getWallet } from "@/services/wallet/keystore";
@@ -60,13 +61,14 @@ export function ChatProvider({ children }) {
           })),
         };
         const token = history.findLast((m) => m.token)?.token ?? null;
+        const order = completeAnswer(clean, history.at(-1)?.asks);
         // Only words the user typed may spend. Suggested buttons can come from the AI service.
         const spend = async (text) => {
           const result = readOnly || !typed ? null : await spendWithAi(text, { network, address, wallet: getWallet(), token });
           if (result?.done) walletChanged();
           return result;
         };
-        const reply = (await answerLocally(clean, { network, address, spend, token, hash })) ?? (await askOnline({ message: clean, history, context }));
+        const reply = (await answerLocally(order, { network, address, spend, token, hash })) ?? (await askOnline({ message: clean, history, context }));
         addMessage(convId, { id: uid(), role: "ai", ...reply });
       } catch (e) {
         console.error("AI request failed:", e);

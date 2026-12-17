@@ -16,6 +16,7 @@ export default function RiskDialog({ form, onAccept, onCancel }) {
         <li>The AI can get things wrong, and token prices can fall. You could lose everything up to the limit, again each time it restarts.</li>
         <li>Transactions cannot be undone.</li>
         <li>If someone steals the AI key, Gno.land still stops them at the limit.{form.canBuy && " The limit counts GNOT only, so any wrapped GNOT (WUGNOT) you hold is not protected by it."}</li>
+        {form.canSell && <li>Selling has no limit on Gno.land, because the limit counts GNOT only. This app sells only when you type it, at the market price, and the GNOT comes back to you. Saying sell with no amount sells all of that token.</li>}
         {form.fromHour !== form.toHour && <li>The hours, {hourText(form.fromHour)} to {hourText(form.toHour)}, are kept by this app only. Gno.land does not enforce them.</li>}
       </ul>
       <label className="mt-4 flex items-start gap-2 text-ink">

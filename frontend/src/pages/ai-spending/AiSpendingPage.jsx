@@ -14,14 +14,14 @@ import { getWallet } from "@/services/wallet/keystore";
 import { aiWalletFor, createKeyMessage, newNonce, remainingOf, revokeKeyMessage } from "@/services/gno/session";
 import { hourText, loadAiKey, pathsFor, saveSettings } from "@/services/ai/spending";
 import { fromUnits, toUnits } from "@/services/gno/units";
-import SpendingForm, { defaults, problemWith } from "./SpendingForm";
+import SpendingForm, { defaults, needsNewKey, problemWith } from "./SpendingForm";
 import RiskDialog from "./RiskDialog";
 
 function Status({ session, settings }) {
   const left = remainingOf(session);
   const percent = session.cap > 0n ? Number((left * 100n) / session.cap) : 0;
   const rows = [
-    ["May do", [settings.canBuy && "Buy tokens", settings.canSend && "Send GNOT"].filter(Boolean).join(", ")],
+    ["May do", [settings.canBuy && "Buy", settings.canSell && "Sell", settings.canSend && "Send GNOT"].filter(Boolean).join(", ")],
     ["Hours", settings.fromHour === settings.toHour ? "All day" : `${hourText(settings.fromHour)} to ${hourText(settings.toHour)}`],
     ["Ends", new Date(session.expiresAt * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })],
   ];
@@ -69,6 +69,11 @@ export default function AiSpendingPage() {
   const turnOn = async () => {
     setAsking(false);
     setError(false);
+    const { canBuy, canSell, canSend, fromHour, toHour } = current;
+    if (on && !needsNewKey(current, settings.form)) {
+      save({ ...settings, canSell, fromHour, toHour, form: current });
+      return finish();
+    }
     try {
       const nonce = newNonce();
       const next = await aiWalletFor(getWallet(), network, nonce);
@@ -79,9 +84,8 @@ export default function AiSpendingPage() {
         paths: pathsFor(current),
       });
       const messages = session ? [await revokeKeyMessage(address, key), create] : [create];
-      const { canBuy, canSend, fromHour, toHour } = current;
       const previous = session ? { ...settings, previous: null } : null;
-      const record = { nonce, previous, canBuy, canSend, fromHour, toHour, form: current, paused: false };
+      const record = { nonce, previous, canBuy, canSell, canSend, fromHour, toHour, form: current, paused: false };
       setPending({ title: session ? "Change AI spending" : "Turn on AI spending", messages, onSending: () => save(record) });
     } catch {
       setError(true);
@@ -138,9 +142,9 @@ export default function AiSpendingPage() {
 
       <Card className="space-y-2 p-5 text-xs leading-relaxed text-muted">
         <p className="text-sm font-semibold text-ink">How it works</p>
-        <p>Type a clear order in the AI chat, such as <span className="font-mono text-ink">Buy GNS with 2 GNOT</span>. The AI checks it first. If anything looks wrong, it spends nothing and asks you.</p>
-        <p>Gno.land enforces the limit, so nobody can go past it. The online AI service never gets the key and cannot start a payment.</p>
-        <p>Selling your tokens always needs your approval, because Gno.land cannot put a limit on them.</p>
+        <p>Type a clear order in the AI chat, such as <span className="font-mono text-ink">Buy $1 of GNS</span> or <span className="font-mono text-ink">Sell it</span>. The AI checks it first. If anything looks wrong, it spends nothing and asks you.</p>
+        <p>Gno.land enforces the GNOT limit, so nobody can go past it. The online AI service never gets the key and cannot start a payment.</p>
+        <p>Gno.land cannot put a limit on selling, so it is off until you turn it on. Changing it or the hours is free.</p>
       </Card>
 
       {asking && <RiskDialog form={current} onAccept={turnOn} onCancel={() => setAsking(false)} />}

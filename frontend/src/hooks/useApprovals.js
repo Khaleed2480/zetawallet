@@ -15,7 +15,7 @@ export function useApprovals() {
     let current = true;
     const show = (data, checking) => current && setState({ data, checking, error: null });
     setState(start);
-    getApprovals(network, address, (recent) => show(recent, true))
+    getApprovals(network, address, (part) => show(part, true))
       .then((all) => show(all, false))
       .catch((error) => current && setState((s) => ({ data: s.data, checking: false, error })));
     return () => {

@@ -80,6 +80,7 @@ export async function getTransactions(network, address) {
       hash: tx.hash,
       network: network.name,
       chainId: network.id,
+      at: tx.time,
       time: ago(tx.time),
       status: tx.success ? "success" : "failed",
       fee: paid && tx.gas_fee ? `${fromUnits(tx.gas_fee.amount)} GNOT` : "None",

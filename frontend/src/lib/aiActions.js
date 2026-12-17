@@ -8,6 +8,8 @@ export function resolveAction(action) {
       return { to: "/app/apps", state: { link: action.link } };
     case "OPEN_GUARD":
       return { to: "/app/guard", state: { target: action.target, limit: action.limit } };
+    case "OPEN_AI_SPENDING":
+      return { to: "/app/ai-spending" };
     case "OPEN_ASSETS":
       return { to: "/app/assets" };
     case "OPEN_TRANSACTIONS":
