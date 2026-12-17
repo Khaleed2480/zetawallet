@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { TriangleAlert } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import PasswordInput from "@/components/ui/PasswordInput";
+import ReplaceWarning from "@/components/wallet/ReplaceWarning";
 import { useWallet } from "@/hooks/useWallet";
 import { hasWallet, validateMnemonic } from "@/services/wallet/keystore";
 
@@ -16,6 +16,8 @@ export default function ImportWalletPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [existing] = useState(hasWallet);
+  const [replace, setReplace] = useState(false);
 
   const submit = async () => {
     setBusy(true);
@@ -25,7 +27,7 @@ export default function ImportWalletPage() {
       return setBusy(false);
     }
     try {
-      await saveWallet(phrase, password);
+      await saveWallet(phrase, password, { replace: existing && replace });
       navigate("/app");
     } catch {
       setError("Could not import the wallet. Try again.");
@@ -38,12 +40,7 @@ export default function ImportWalletPage() {
       <h1 className="text-lg font-semibold">Import a wallet</h1>
       <p className="text-xs text-muted">Enter your recovery phrase and choose a password for this device.</p>
 
-      {hasWallet() && (
-        <div className="flex gap-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-          <TriangleAlert size={14} className="mt-0.5 shrink-0" />
-          <p>A wallet already exists on this device. Importing replaces it. Make sure you have its recovery phrase.</p>
-        </div>
-      )}
+      {existing && <ReplaceWarning agreed={replace} onChange={setReplace} />}
 
       <textarea
         value={phrase}
@@ -56,10 +53,10 @@ export default function ImportWalletPage() {
       />
       <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password (8+ characters)" />
       {error && <p className="text-xs text-danger">{error}</p>}
-      <Button className="w-full" size="lg" disabled={busy || password.length < 8 || !phrase.trim()} onClick={submit}>
+      <Button className="w-full" size="lg" disabled={busy || password.length < 8 || !phrase.trim() || (existing && !replace)} onClick={submit}>
         {busy ? "Importing…" : "Import wallet"}
       </Button>
-      <p className="text-center text-[11px] text-warning">New software, not audited. Keep only small amounts in it.</p>
+      <p className="text-center text-xs text-warning">New software, not audited. Keep only small amounts in it.</p>
     </Card>
   );
 }

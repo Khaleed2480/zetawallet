@@ -8,12 +8,14 @@ import PortfolioChart from "./PortfolioChart";
 import QuickActions from "./QuickActions";
 import { useTokens, usePortfolio } from "@/hooks/useWalletData";
 import { totalValue, hasPrices } from "@/lib/portfolio";
+import { useWallet } from "@/hooks/useWallet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usd, num, pct } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export default function BalanceCard() {
   const [range, setRange] = useState("7D");
+  const { network } = useWallet();
   const tokens = useTokens();
   const history = usePortfolio();
   const narrow = useMediaQuery("(max-width: 767px)");
@@ -58,7 +60,7 @@ export default function BalanceCard() {
   const priced = hasPrices(tokens.data);
   const gnot = tokens.data.find((t) => t.symbol === "GNOT");
   const series = history.data?.[range] ?? [];
-  const hasHistory = priced && series.length > 1;
+  const hasHistory = priced && series.length > 1 && series[0].value > 0;
   const total = totalValue(tokens.data);
   const delta = hasHistory ? total - series[0].value : 0;
   const up = delta >= 0;
@@ -97,6 +99,10 @@ export default function BalanceCard() {
           </div>
         )}
       </div>
+
+      {tokens.data.every((t) => t.units === 0n) && (
+        <p className="mt-3 text-sm text-muted">This wallet is empty. Press Receive to get your address{network.faucet ? <>, or get free test coins at <a href={network.faucet} target="_blank" rel="noreferrer" className="text-accent hover:underline">faucet.gno.land</a></> : null}.</p>
+      )}
 
       {hasHistory && <div className="mt-5"><PortfolioChart data={series} /></div>}
 

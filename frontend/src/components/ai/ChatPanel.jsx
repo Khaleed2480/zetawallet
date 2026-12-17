@@ -5,7 +5,6 @@ import ChatInput from "./ChatInput";
 import SuggestedPrompts from "./SuggestedPrompts";
 import { suggestedPrompts } from "./prompts";
 import { useChat } from "@/hooks/useChat";
-import { shortAddress } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 function TypingIndicator() {
@@ -28,7 +27,7 @@ function TypingIndicator() {
 }
 
 export default function ChatPanel({ className }) {
-  const { conversations, active, setActiveId, newChat, send, loading, address } = useChat();
+  const { conversations, active, setActiveId, newChat, send, loading } = useChat();
   const [showHistory, setShowHistory] = useState(false);
   const bottomRef = useRef(null);
 
@@ -44,16 +43,13 @@ export default function ChatPanel({ className }) {
       <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Sparkles size={15} className="text-accent" /> Zetora Wallet AI
-          </p>
-          <p className="truncate font-mono text-[11px] text-muted">
-            {address ? `Context: ${shortAddress(address)}` : "No wallet connected"}
+            <Sparkles size={15} className="text-accent" /> Zetora AI
           </p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => setShowHistory((s) => !s)}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-muted hover:text-ink"
+            className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line px-2.5 text-xs text-muted hover:text-ink"
           >
             {showHistory ? <ArrowLeft size={13} /> : <History size={13} />}
             {showHistory ? "Back" : "History"}
@@ -63,7 +59,7 @@ export default function ChatPanel({ className }) {
               newChat();
               setShowHistory(false);
             }}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs text-muted hover:text-ink"
+            className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line px-2.5 text-xs text-muted hover:text-ink"
           >
             <SquarePen size={13} /> New chat
           </button>
@@ -86,7 +82,7 @@ export default function ChatPanel({ className }) {
             >
               <MessageSquare size={15} className="shrink-0 text-muted" />
               <span className="min-w-0 flex-1 truncate">{c.title}</span>
-              <span className="text-[11px] text-muted">{c.messages.length}</span>
+              <span className="text-xs text-muted">{c.messages.length}</span>
             </button>
           ))}
         </div>
@@ -94,7 +90,7 @@ export default function ChatPanel({ className }) {
         <>
           <div className="flex-1 space-y-4 overflow-y-auto p-4">
             {active.messages.length === 0 ? (
-              <div className="py-4">
+              <div className="flex min-h-full flex-col items-center justify-center py-4 text-center">
                 <div className="grid h-11 w-11 place-items-center rounded-2xl bg-accent/10 text-accent">
                   <Sparkles size={20} />
                 </div>
@@ -103,7 +99,7 @@ export default function ChatPanel({ className }) {
                   Ask about your balance, fees or permissions. I explain and guide. You approve every payment, unless you turn on AI Spending.
                 </p>
                 <div className="mt-5">
-                  <SuggestedPrompts prompts={suggestedPrompts} onPick={(text) => send(text)} disabled={loading} />
+                  <SuggestedPrompts centered prompts={suggestedPrompts} onPick={(text) => send(text)} disabled={loading} />
                 </div>
               </div>
             ) : (

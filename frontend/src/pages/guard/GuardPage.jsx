@@ -116,6 +116,7 @@ export default function GuardPage() {
   if (guard.error) return <Card><ErrorNotice message="The network did not answer." onRetry={guard.reload} /></Card>;
 
   const { path, live, waiting, rules } = guard.data;
+  const owner = path === guardPathFor(address); // only this account can publish it
   const done = () => { setPending(null); guard.reload(); };
 
   if (pending) {
@@ -124,7 +125,6 @@ export default function GuardPage() {
 
   return (
     <div className="mx-auto w-full max-w-xl space-y-4">
-      {!live && <PublishGuard address={address} network={network} waiting={waiting} onDone={guard.reload} />}
       <Lookup
         key={state?.target}
         network={network}
@@ -132,6 +132,8 @@ export default function GuardPage() {
         initial={state?.target}
         onNote={(kind, target, reason) => setPending({ title: kind === "warn" ? "Publish your warning" : "Publish your vouch", messages: [noteMessage(address, path, kind, target, reason)] })}
       />
+      {!live && !owner && <p className="text-center text-xs text-muted">Community ratings are not live on {network.name} yet. Zetora still checks who published an app, its age, and every transaction.</p>}
+      {!live && owner && <PublishGuard address={address} network={network} waiting={waiting} onDone={guard.reload} />}
       {live && (
         <>
           <Rules key={state?.limit} rules={rules} initial={state?.limit} onSave={(limit, block) => setPending({ title: "Save my limits", messages: [rulesMessage(address, path, limit, block)] })} />

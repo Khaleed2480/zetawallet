@@ -32,7 +32,7 @@ export default class ErrorBoundary extends Component {
           <p className="text-sm text-muted">
             This screen crashed. Your wallet and funds are not affected. Send the text below to the developer.
           </p>
-          <pre className="whitespace-pre-wrap break-all rounded-xl border border-line bg-surface p-3 font-mono text-[11px]">
+          <pre className="whitespace-pre-wrap break-all rounded-xl border border-line bg-surface p-3 font-mono text-xs">
             {details}
           </pre>
           <div className="flex gap-2">

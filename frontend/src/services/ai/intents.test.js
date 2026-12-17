@@ -17,8 +17,14 @@ test("balance questions are answered from the chain", () => {
   for (const text of ["Check my wallet balance", "what is my balance?", "How much GNOT do I have"]) assert.equal(parseIntent(text)?.type, "balance");
 });
 
+test("transaction questions are answered from the chain", () => {
+  assert.deepEqual(parseIntent("Explain my latest transaction"), { type: "explain", title: "" });
+  assert.deepEqual(parseIntent("Explain my transaction: Swapped on router"), { type: "explain", title: "Swapped on router" });
+  assert.deepEqual(parseIntent("Explain this transaction: Sent 1 GNOT (1 GNOT on Onyx testnet)")?.type, "explain");
+});
+
 test("questions go to the AI", () => {
-  for (const text of ["What is a gas fee?", "How do I send crypto?", "Explain swaps", `who is ${address}`]) assert.equal(parseIntent(text), null);
+  for (const text of ["What is a gas fee?", "How do I send crypto?", "Explain swaps", "What is a transaction?", `who is ${address}`]) assert.equal(parseIntent(text), null);
 });
 
 test("a lookup never claims an app is safe", () => {

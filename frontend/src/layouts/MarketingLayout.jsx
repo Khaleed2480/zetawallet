@@ -11,6 +11,7 @@ export default function MarketingLayout() {
           <nav className="hidden gap-7 text-sm text-muted md:flex">
             <a href="#features" className="transition-colors hover:text-ink">Features</a>
             <a href="#how" className="transition-colors hover:text-ink">How it works</a>
+            <a href="#extension" className="transition-colors hover:text-ink">Extension</a>
             <a href="#faq" className="transition-colors hover:text-ink">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -26,7 +27,11 @@ export default function MarketingLayout() {
       </header>
       <Outlet />
       <footer className="border-t border-line py-8 text-center text-xs text-muted">
-        Zetora Wallet · Your Wallet. Your AI. Your Control.
+        <p>Zetora Wallet. Your wallet, your AI, your control.</p>
+        <p className="mt-3 flex justify-center gap-5">
+          <a href="https://github.com/Khaleed2480/zetawallet" target="_blank" rel="noreferrer" className="py-2 hover:text-ink">Code on GitHub</a>
+          <a href="https://onyx.testnets.gno.land/r/g17ua6tue6kglxxj95f3asrpm4e2ytwgq4f977xq/zetora/guard" target="_blank" rel="noreferrer" className="py-2 hover:text-ink">Guard on testnet</a>
+        </p>
       </footer>
     </div>
   );

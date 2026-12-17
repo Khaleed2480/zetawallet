@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CircleX } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import TxLink from "@/components/ui/TxLink";
 import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -72,6 +73,7 @@ export default function NotificationsPage() {
                     <p className="mt-1 text-xs text-muted">{n.detail}</p>
                     <div className="mt-2 flex gap-3 text-xs">
                       {n.link && <Link to={n.link} onClick={() => setReadIds((r) => [...r, n.id])} className="text-accent hover:underline">View</Link>}
+                      <TxLink hash={n.hash} chainId={n.chainId} />
                       {!n.read && <button onClick={() => setReadIds((r) => [...r, n.id])} className="text-muted hover:text-ink">Mark read</button>}
                     </div>
                   </div>

@@ -118,6 +118,11 @@ body {
   .lift, .lift:hover { transition: none; transform: none; box-shadow: none; }
 }
 
+/* Pages fade in without moving, so nothing jumps. */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+.page-in { animation: page-in 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
+
 /* Hero background: a slowly moving warm gradient */
 @keyframes gradient-shift {
   from { background-position: 0% 0%, 100% 100%, 0% 50%; }

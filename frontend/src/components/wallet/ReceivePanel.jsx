@@ -51,7 +51,7 @@ export default function ReceivePanel() {
         {copied ? "Copied" : "Copy address"}
       </Button>
 
-      <p className="text-center text-[11px] text-muted">
+      <p className="text-center text-xs text-muted">
         {network.faucet ? (
           <>Test coins have no real value. Get some at <a href={network.faucet} target="_blank" rel="noreferrer" className="text-accent hover:underline">faucet.gno.land</a>.</>
         ) : (

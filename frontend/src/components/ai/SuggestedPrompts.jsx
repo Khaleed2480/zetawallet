@@ -1,6 +1,6 @@
-export default function SuggestedPrompts({ prompts, onPick, disabled }) {
+export default function SuggestedPrompts({ prompts, onPick, disabled, centered }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap gap-2 ${centered ? "justify-center" : ""}`}>
       {prompts.map((p) => (
         <button
           key={p}

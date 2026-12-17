@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, Check } from "lucide-react";
+import NetworkBadge from "./NetworkBadge";
 import { useWallet } from "@/hooks/useWallet";
 
 export default function NetworkSelector() {
@@ -12,10 +13,10 @@ export default function NetworkSelector() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 items-center gap-2 rounded-xl border border-line bg-card px-3 text-xs hover:bg-elevated"
+        className="flex h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-2 text-xs hover:bg-elevated"
       >
-        <span className="font-mono text-[10px] text-accent">{network.tag}</span>
-        <span className="hidden sm:inline">{network.name}</span>
+        <span className="sm:hidden"><NetworkBadge network={network} short /></span>
+        <span className="hidden sm:block"><NetworkBadge network={network} /></span>
         <ChevronDown size={14} className="text-muted" />
       </button>
 
@@ -30,8 +31,7 @@ export default function NetworkSelector() {
                   className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-card"
                 >
                   <span>
-                    <span className="mr-2 font-mono text-[10px] text-accent">{n.tag}</span>
-                    {n.name}
+                    <NetworkBadge network={n} />
                   </span>
                   {network.id === n.id && <Check size={14} className="text-accent" />}
                 </button>

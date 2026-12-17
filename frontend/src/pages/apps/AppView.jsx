@@ -67,13 +67,13 @@ export default function AppView({ link, network, address, onBack }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-semibold">{link.path.split("/").filter((p) => !/^v\d+$/.test(p)).at(-1)}</h2>
-            <p className="break-all font-mono text-[11px] text-muted">{link.path}</p>
+            <p className="break-all font-mono text-xs text-muted">{link.path}</p>
           </div>
           <RiskIndicator level={info.level} label={info.level === "low" ? "No warnings found" : undefined} />
         </div>
         <p className="text-sm leading-relaxed text-muted">{describeLookup(info)}</p>
         {missing && <p className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs">The link asks for {fromLink.func}, but this app has no such button that Zetora can use.</p>}
-        {app.actions.length > 0 ? <AppActions key={`${initial?.func} ${nftId}`} actions={app.actions} initial={initial} onReview={review} /> : <p className="text-sm">This app has no buttons Zetora can use.</p>}
+        {app.actions.length > 0 ? <AppActions key={`${initial?.func} ${nftId}`} isToken={tokens.length > 0} actions={app.actions} initial={initial} onReview={review} /> : <p className="text-sm">This app has no buttons Zetora can use.</p>}
         {app.hidden > 0 && <p className="text-xs text-muted">{app.hidden} more {app.hidden === 1 ? "action needs" : "actions need"} a developer tool.</p>}
         <div className="flex flex-wrap justify-between gap-3 text-xs">
           <button onClick={onBack} className="min-h-11 text-muted hover:text-ink">Back to apps</button>

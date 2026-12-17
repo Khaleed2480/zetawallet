@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:ext && node scripts/pack-extension.mjs",
     "build:ext": "vite build --mode extension",
     "watch:ext": "vite build --mode extension --watch",
-    "lint": "oxlint src extension",
+    "lint": "oxlint src extension scripts",
     "preview": "vite preview",
     "test": "node --test src extension",
-    "check": "npm run lint && npm test && npm run build && npm run build:ext",
+    "check": "npm run lint && npm test && npm run build",
     "check:guard": "node ../contracts/scripts/check-guard.mjs"
   },
   "dependencies": {

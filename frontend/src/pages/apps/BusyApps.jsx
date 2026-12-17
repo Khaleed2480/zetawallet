@@ -2,6 +2,7 @@ import Card from "@/components/ui/Card";
 import ErrorNotice from "@/components/ui/ErrorNotice";
 import { RowSkeletons } from "@/components/ui/Skeleton";
 import { useAsync } from "@/hooks/useAsync";
+import AppMark from "./AppMark";
 import { getBusyApps } from "@/services/gno/indexer";
 
 export default function BusyApps({ network, onOpen }) {
@@ -17,9 +18,10 @@ export default function BusyApps({ network, onOpen }) {
         {apps.data?.map((app) => (
           <li key={app.path}>
             <button onClick={() => onOpen(app.path)} className="flex min-h-14 w-full items-center justify-between gap-3 text-left hover:text-accent">
-              <span className="min-w-0">
+              <AppMark name={app.name} />
+              <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{app.name}</span>
-                <span className="block truncate font-mono text-[11px] text-muted">{app.path}</span>
+                <span className="block truncate font-mono text-xs text-muted">{app.path}</span>
               </span>
               <span className="shrink-0 font-mono text-xs text-muted">{app.users} {app.users === 1 ? "user" : "users"}</span>
             </button>

@@ -24,7 +24,7 @@ export const networks = [
     gnoweb: "https://gno.land",
     swapApi: "https://api.gnoswap.io",
     faucet: null,
-    guard: env.VITE_GUARD_REALM_MAINNET || "",
+    guard: env.VITE_GUARD_REALM_MAINNET || "gno.land/r/g17ua6tue6kglxxj95f3asrpm4e2ytwgq4f977xq/zetora/guard",
   },
 ];
 

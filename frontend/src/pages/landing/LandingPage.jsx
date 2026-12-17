@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import AppMockup from "./AppMockup";
 import Faq from "./Faq";
 import FeatureTrack from "./FeatureTrack";
+import GetExtension from "./GetExtension";
 import Reveal from "./Reveal";
 import StepWheel from "./StepWheel";
 import { features, steps } from "./content";
@@ -53,7 +54,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="how" className="scroll-mt-16 border-y border-line bg-surface pt-16 md:pt-24">
+      <section id="how" className="scroll-mt-16 border-t border-line bg-bg pt-16 md:pt-24">
         <h2 className={cn(heading, "px-4 md:text-center")}>How it works.</h2>
         <StepWheel />
         <ol className="pinned-fallback space-y-8 px-4 pb-16 pt-10">
@@ -68,6 +69,8 @@ export default function LandingPage() {
           ))}
         </ol>
       </section>
+
+      <GetExtension heading={heading} pill={pill} />
 
       <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-16 gap-8 px-4 py-16 md:py-24 lg:grid-cols-[1fr_2fr]">
         <h2 className={heading}>Questions.</h2>

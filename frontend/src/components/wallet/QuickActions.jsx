@@ -4,8 +4,8 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 const actions = [
-  { label: "Send", to: "/app/send-receive", icon: ArrowUpRight, primary: true },
-  { label: "Receive", to: "/app/send-receive", icon: ArrowDownLeft },
+  { label: "Send", to: "/app/send", icon: ArrowUpRight, primary: true },
+  { label: "Receive", to: "/app/receive", icon: ArrowDownLeft },
   { label: "Swap", to: "/app/swap", icon: Repeat },
   { label: "Ask AI", to: "/app/assistant", icon: Sparkles },
 ];
@@ -19,7 +19,7 @@ export default function QuickActions({ compact = false }) {
             key={label}
             to={to}
             className={cn(
-              "flex flex-col items-center gap-1.5 rounded-xl border py-2.5 text-[11px] font-medium transition-colors",
+              "flex flex-col items-center gap-1.5 rounded-xl border py-2.5 text-xs font-medium transition-colors",
               primary
                 ? "border-accent bg-accent text-black hover:bg-accent-2"
                 : "border-line bg-card text-ink hover:bg-elevated"

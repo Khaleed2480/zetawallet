@@ -90,8 +90,8 @@ export function WalletProvider({ children }) {
   }, []);
 
   // Used by both Create and Import. Saves the encrypted wallet and unlocks it.
-  const saveWallet = useCallback(async (mnemonic, password) => {
-    const a = await ks.saveWallet(mnemonic, password);
+  const saveWallet = useCallback(async (mnemonic, password, options) => {
+    const a = await ks.saveWallet(mnemonic, password, options);
     setAddress(a);
     setStatus("connected");
   }, []);

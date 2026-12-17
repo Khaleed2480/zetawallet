@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { NavLink, Link, Outlet, useLocation } from "react-router-dom";
-import { Wallet, Coins, Sparkles, ArrowLeftRight, Menu, Copy, Check, Bell, Maximize2, ChevronDown, X } from "lucide-react";
+import { NavLink, Link, useLocation } from "react-router-dom";
+import { Wallet, Coins, Sparkles, ArrowLeftRight, Menu, Copy, Check, Bell, Maximize2, X } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { dashboardNav } from "@/lib/nav";
+import NetworkBadge from "@/components/wallet/NetworkBadge";
+import PageArea from "@/layouts/PageArea";
+import { dashboardNav, isActive, titleFor } from "@/lib/nav";
 import { openDashboard } from "@/lib/extension";
 import { useWallet } from "@/hooks/useWallet";
 import { shortAddress } from "@/lib/format";
@@ -17,13 +19,13 @@ const main = [
 
 export default function PanelShell() {
   const { pathname } = useLocation();
-  const { account, network } = useWallet();
+  const { account, network, networks, setNetwork } = useWallet();
   const [copied, setCopied] = useState(false);
   const [more, setMore] = useState(false);
   const address = account?.address ?? "";
 
   const rest = dashboardNav.filter((n) => n.to !== "/app" && !main.some((m) => m.to === n.to));
-  const moreActive = rest.some((n) => pathname.startsWith(n.to));
+  const moreActive = rest.some((n) => isActive(n, pathname));
 
   const copy = async () => {
     if (!address) return;
@@ -40,17 +42,17 @@ export default function PanelShell() {
     <div className="fixed inset-0 flex flex-col bg-bg">
       <header className="flex shrink-0 items-start justify-between gap-2 px-4 pb-2 pt-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-1 text-base font-semibold">
-            {account?.name ?? "Zetora Wallet"} <ChevronDown size={14} className="text-muted" />
-          </p>
+          <h1 className="truncate text-base font-semibold">{pathname === "/app" ? account?.name ?? "Zetora Wallet" : titleFor(pathname)}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
           <button
             onClick={copy}
-            className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-elevated px-2.5 py-1 font-mono text-[11px] text-muted hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-full bg-elevated px-2.5 py-0.5 font-mono text-xs text-muted hover:text-ink"
           >
             {address ? shortAddress(address) : "No wallet"}
             {address && (copied ? <Check size={11} className="text-success" /> : <Copy size={11} />)}
           </button>
-          <p className="mt-1 text-[11px] text-muted">{network?.name ?? ""}</p>
+          <NetworkBadge network={network} short />
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <ThemeToggle />
@@ -72,9 +74,7 @@ export default function PanelShell() {
         </div>
       </header>
 
-      <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4">
-        <Outlet />
-      </main>
+      <PageArea className="px-4 pb-4 pt-1" />
 
       <nav className="grid shrink-0 grid-cols-5 border-t border-line bg-surface">
         {main.map(({ to, label, icon: Icon, end }) => (
@@ -82,8 +82,8 @@ export default function PanelShell() {
             key={to}
             to={to}
             end={end}
-            className={({ isActive }) =>
-              cn("flex flex-col items-center gap-1 py-2.5 text-[11px]", isActive ? "text-accent" : "text-muted hover:text-ink")
+            className={({ isActive: on }) =>
+              cn("flex flex-col items-center gap-1 py-2.5 text-[11px]", on ? "text-accent" : "text-muted hover:text-ink")
             }
           >
             <Icon size={20} />
@@ -109,20 +109,35 @@ export default function PanelShell() {
                 <X size={18} />
               </button>
             </div>
-            {rest.map(({ to, label, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                onClick={() => setMore(false)}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-3 text-sm",
-                  pathname.startsWith(to) ? "bg-accent/10 text-accent" : "hover:bg-elevated"
-                )}
-              >
-                <Icon size={18} />
-                {label}
-              </Link>
-            ))}
+            <div role="group" aria-label="Network" className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
+              {networks.map((n) => (
+                <button
+                  key={n.id}
+                  onClick={() => setNetwork(n)}
+                  aria-pressed={network?.id === n.id}
+                  className={cn(
+                    "min-h-11 rounded-lg px-2 text-sm font-medium",
+                    network?.id === n.id ? "bg-accent/10 text-accent" : "text-muted hover:text-ink"
+                  )}
+                >
+                  {n.isMainnet ? "Mainnet" : "Testnet"}
+                </button>
+              ))}
+            </div>
+            {rest.map((item) => {
+              const { to, label, icon: Icon } = item;
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={() => setMore(false)}
+                  className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-sm", isActive(item, pathname) ? "bg-accent/10 text-accent" : "hover:bg-elevated")}
+                >
+                  <Icon size={18} />
+                  {label}
+                </Link>
+              );
+            })}
           </div>
         </>
       )}

@@ -2,7 +2,9 @@ import { ArrowLeft, Sparkles, CircleCheck, Clock, CircleX } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import RiskIndicator from "@/components/ui/RiskIndicator";
+import Markdown from "@/components/ai/Markdown";
+import { explainTransaction } from "@/services/ai/explain";
+import TxLink from "@/components/ui/TxLink";
 import { cn } from "@/lib/cn";
 
 const status = {
@@ -20,16 +22,16 @@ export default function TransactionDetails({ tx, onBack }) {
     ["Status", <span key="s" className={cn("inline-flex items-center gap-1", st.cls)}><StatusIcon size={12} />{st.label}</span>],
     ["Network", tx.network],
     ["Amount", tx.amount],
-    ["Gas fee", tx.fee],
+    ["Network fee", tx.fee],
     ["From", tx.from],
     ["To", tx.to],
     ["Contract", tx.contract],
     ["Hash", tx.hash],
-  ];
+  ].filter(([, value]) => value && value !== "None");
 
   const ask = () =>
     navigate("/app/assistant", {
-      state: { prompt: `Explain this transaction: ${tx.title} (${tx.amount} on ${tx.network})` },
+      state: { prompt: `Explain this transaction: ${tx.title} (${tx.amount} on ${tx.network})`, hash: tx.hash },
     });
 
   return (
@@ -45,32 +47,19 @@ export default function TransactionDetails({ tx, onBack }) {
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4">
             <dt className="shrink-0 text-muted">{k}</dt>
-            <dd className="min-w-0 break-all text-right font-mono text-xs">{v ?? "None"}</dd>
+            <dd className="min-w-0 break-all text-right font-mono text-xs">{v}</dd>
           </div>
         ))}
       </dl>
+      <TxLink hash={tx.hash} chainId={tx.chainId} className="mt-3 min-h-11" />
 
-      <div className="mt-5 rounded-xl border border-line bg-surface p-3">
-        <p className="flex items-center gap-1.5 text-xs font-semibold">
-          <Sparkles size={13} className="text-accent" /> AI explanation
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-muted">
-          {tx.explanation ?? "No explanation yet. Ask the AI to explain this transaction in plain language."}
-        </p>
+      <div className="mt-3 rounded-xl border border-line bg-surface p-3">
+        <p className="text-xs font-semibold">In plain words</p>
+        <div className="mt-1 text-sm leading-relaxed"><Markdown text={explainTransaction(tx).text} /></div>
       </div>
 
-      {tx.risk && (
-        <div className="mt-3 rounded-xl border border-line bg-surface p-3">
-          <RiskIndicator level={tx.risk.level} />
-          <p className="mt-2 text-xs leading-relaxed text-muted">{tx.risk.note}</p>
-          <p className="mt-2 text-[11px] text-muted">
-            This is an observation, not a guarantee. Always check the details yourself.
-          </p>
-        </div>
-      )}
-
-      <Button onClick={ask} className="mt-4 w-full">
-        <Sparkles size={15} /> Ask AI to explain further
+      <Button variant="secondary" onClick={ask} className="mt-4 w-full">
+        <Sparkles size={15} /> Ask about this in chat
       </Button>
     </Card>
   );

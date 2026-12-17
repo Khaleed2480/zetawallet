@@ -18,11 +18,15 @@ export function publishGuardMessage(address) {
   ]);
 }
 
+// A published contract never goes away, so a live one is checked once.
+const live = new Set();
+
 export async function findGuard(network, address) {
-  if (network.guard) return network.guard;
-  if (!address) return null;
-  const path = guardPathFor(address);
-  return (await getPackageMeta(network, path))?.status === "live" ? path : null;
+  const path = network.guard || (address ? guardPathFor(address) : null);
+  if (!path || live.has(path + network.id)) return path;
+  if ((await getPackageMeta(network, path))?.status !== "live") return null;
+  live.add(path + network.id);
+  return path;
 }
 
 export async function getNotes(network, guard, target) {

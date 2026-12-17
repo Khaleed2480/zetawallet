@@ -15,9 +15,9 @@ export async function getPortfolioSeries(network, address) {
     return total;
   };
   const series = (points) =>
-    points.map(([label, when]) => ({ label, value: valueAt(when) })).filter((p) => p.value !== null);
+    points.map(([label, when, hoursAgo]) => ({ label, hoursAgo, value: valueAt(when) })).filter((p) => p.value !== null);
   return {
-    "7D": series([["7 days ago", "7d"], ["1 day ago", "1d"], ["1 hour ago", "1h"], ["Now", "now"]]),
-    "30D": series([["30 days ago", "30d"], ["7 days ago", "7d"], ["1 day ago", "1d"], ["Now", "now"]]),
+    "7D": series([["7 days ago", "7d", 168], ["1 day ago", "1d", 24], ["1 hour ago", "1h", 1], ["Now", "now", 0]]),
+    "30D": series([["30 days ago", "30d", 720], ["7 days ago", "7d", 168], ["1 day ago", "1d", 24], ["Now", "now", 0]]),
   };
 }

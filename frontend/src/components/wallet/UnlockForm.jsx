@@ -43,7 +43,7 @@ export default function UnlockForm({ onDone }) {
       <Button type="submit" disabled={busy || !password} className="w-full" size="lg">
         {busy ? "Unlocking…" : "Unlock"}
       </Button>
-      <p className="text-center text-[11px] text-muted">
+      <p className="text-center text-xs text-muted">
         Forgot your password? <Link to="/onboarding/import" className="text-accent hover:underline">Restore with your recovery phrase</Link>
       </p>
     </form>

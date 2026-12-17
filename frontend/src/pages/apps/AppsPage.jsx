@@ -7,6 +7,7 @@ import NoWallet from "@/components/wallet/NoWallet";
 import { useWallet } from "@/hooks/useWallet";
 import { networkById } from "@/services/gno/networks";
 import { parseLink } from "@/services/gno/links";
+import AppMark from "./AppMark";
 import AppView from "./AppView";
 import BusyApps from "./BusyApps";
 
@@ -66,7 +67,8 @@ export default function AppsPage() {
               {sites.map(([name, about, url]) => (
                 <li key={url}>
                   <a href={url} target="_blank" rel="noreferrer" className="flex min-h-14 items-center justify-between gap-3 hover:text-accent">
-                    <span><span className="block text-sm font-medium">{name}</span><span className="block text-xs text-muted">{about}</span></span>
+                    <AppMark name={name} />
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{name}</span><span className="block text-xs text-muted">{about}</span></span>
                     <ExternalLink size={15} className="shrink-0 text-muted" />
                   </a>
                 </li>

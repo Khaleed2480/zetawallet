@@ -33,12 +33,12 @@ export default function OnboardingPage() {
           <KeyRound size={16} /> Create a new wallet
         </Button>
         <Button as={Link} to="/onboarding/import" variant="secondary" className="w-full" size="lg">
-          <Download size={16} /> Import with a recovery phrase
+          <Download size={16} /> Import a wallet
         </Button>
-        <p className="text-center text-[11px] text-warning">New software, not audited. Keep only small amounts in it.</p>
+        <p className="text-center text-xs text-warning">New software, not audited. Keep only small amounts in it.</p>
       </Card>
 
-      <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted">
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
         <CircleCheck size={11} /> Never share your recovery phrase with anyone, including the AI.
       </p>
     </div>

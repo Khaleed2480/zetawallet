@@ -73,7 +73,7 @@ export default function TransactionsPage() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, network or hash"
+            placeholder="Search by name or hash"
             className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
           />
         </div>
@@ -107,7 +107,7 @@ export default function TransactionsPage() {
             <TransactionDetails tx={selected} onBack={() => setSelectedId(null)} />
           ) : (
             <Card className="p-8 text-center text-sm text-muted">
-              Select a transaction to see its details and an AI explanation.
+              Select a transaction to see what it did.
             </Card>
           )}
         </div>

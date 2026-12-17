@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const txs = useTransactions();
 
   const explain = (tx) =>
-    navigate("/app/assistant", { state: { prompt: `Explain my transaction: ${tx.title}` } });
+    navigate("/app/assistant", { state: { prompt: `Explain my transaction: ${tx.title}`, hash: tx.hash } });
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">

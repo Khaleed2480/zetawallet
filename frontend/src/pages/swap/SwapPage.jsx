@@ -9,14 +9,17 @@ import TransactionReview from "@/components/wallet/TransactionReview";
 import { useAsync } from "@/hooks/useAsync";
 import { useTokens } from "@/hooks/useWalletData";
 import { useWallet } from "@/hooks/useWallet";
-import { listTokens } from "@/services/gno/tokens";
+import { getPrices, listTokens } from "@/services/gno/tokens";
 import { NATIVE, quoteSwap, swapMessages, WUGNOT_KEY } from "@/services/gno/gnoswap";
 import { fromUnits, toUnits } from "@/services/gno/units";
+import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 const field = "h-12 min-w-0 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:border-accent";
 const slippages = [["0.5%", 50n], ["1%", 100n], ["3%", 300n]];
 const GNOT = { key: NATIVE, symbol: "GNOT", name: "Gno.land", decimals: 6 };
+// Left in the wallet by Max. A first swap locks a deposit of about 1.9 GNOT and costs a fee.
+const KEEP = 2_500_000n;
 const tidy = (text) => (text.includes(".") ? text.slice(0, text.indexOf(".") + 7) : text);
 
 const bySymbol = (tokens, symbol) => tokens.find((t) => t.key === symbol || t.symbol.toUpperCase() === String(symbol ?? "").toUpperCase())?.key;
@@ -24,6 +27,7 @@ const bySymbol = (tokens, symbol) => tokens.find((t) => t.key === symbol || t.sy
 function SwapForm({ tokens, initial }) {
   const { address, network } = useWallet();
   const holdings = useTokens();
+  const prices = useAsync(() => (network.isMainnet ? getPrices(network) : Promise.resolve({})), [network]);
   const [from, setFrom] = useState(bySymbol(tokens, initial?.from) ?? NATIVE);
   const [to, setTo] = useState(bySymbol(tokens, initial?.to) ?? tokens.find((t) => t.symbol === "GNS")?.key ?? tokens[1].key);
   const [amount, setAmount] = useState(initial?.amount ?? "");
@@ -57,6 +61,11 @@ function SwapForm({ tokens, initial }) {
   const tooMuch = !!holdings.data && units > held;
   const minimum = quote.phase === "ready" ? (quote.received * (10_000n - slippage)) / 10_000n : 0n;
   const invalid = amount && !units;
+  const spendable = from === NATIVE ? held - KEEP : held;
+  const worth = (key, value) => {
+    const rate = prices.data?.[key]?.usd;
+    return rate && value ? `About ${usd(Number(fromUnits(value, tokenOf(key).decimals)) * rate)}` : "";
+  };
 
   if (messages) {
     return (
@@ -83,7 +92,7 @@ function SwapForm({ tokens, initial }) {
   );
 
   return (
-    <Card className="space-y-4 p-5">
+    <Card className="space-y-3 p-5">
       <div>
         <h2 className="text-base font-semibold">Swap on GnoSwap</h2>
         <p className="text-xs text-muted">Live prices from the exchange on {network.name}.</p>
@@ -92,14 +101,16 @@ function SwapForm({ tokens, initial }) {
       <div>
         <div className="mb-1 flex justify-between text-xs text-muted">
           <span>You pay</span>
-          <span className="font-mono">{holdings.loading ? "Loading balance" : `You have ${tidy(fromUnits(held, tokenOf(from).decimals))}`}</span>
+          <span>
+            {holdings.loading ? "Loading balance" : `You have ${tidy(fromUnits(held, tokenOf(from).decimals))}`}
+            {spendable > 0n && <button type="button" onClick={() => setAmount(fromUnits(spendable, tokenOf(from).decimals))} className="-my-2 ml-1 px-2 py-2 font-medium text-accent hover:underline">Max</button>}
+          </span>
         </div>
         <div className="flex gap-2">
           <input aria-label="Amount to pay" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.0" className={cn(field, "flex-1 font-mono text-lg")} />
           {select(from, setFrom, "Token to pay")}
         </div>
-        {invalid && <p className="mt-1 text-xs text-danger">Enter a number above 0.</p>}
-        {tooMuch && <p className="mt-1 text-xs text-danger">That is more than you have.</p>}
+        <p className={cn("mt-1 min-h-4 text-xs", invalid || tooMuch ? "text-danger" : "text-muted")}>{invalid ? "Enter a number above 0." : tooMuch ? "That is more than you have." : worth(from, units)}</p>
       </div>
 
       <div className="flex justify-center">
@@ -120,9 +131,9 @@ function SwapForm({ tokens, initial }) {
           </output>
           {select(to, setTo, "Token to get")}
         </div>
-        {same && <p className="mt-1 text-xs text-danger">Choose two different tokens.</p>}
-        {quote.phase === "none" && <p className="mt-1 text-xs text-danger">No pool can fill this trade right now. Try a smaller amount.</p>}
-        {quote.phase === "error" && <p className="mt-1 text-xs text-danger">Could not get a price. Try again in a moment.</p>}
+        <p className={cn("mt-1 min-h-4 text-xs", quote.phase === "ready" ? "text-muted" : "text-danger")}>
+          {same ? "Choose two different tokens." : quote.phase === "none" ? "No pool can fill this trade right now. Try a smaller amount." : quote.phase === "error" ? "Could not get a price. Try again in a moment." : quote.phase === "ready" ? worth(to, quote.received) : ""}
+        </p>
       </div>
 
       <div>
@@ -136,13 +147,17 @@ function SwapForm({ tokens, initial }) {
         </div>
       </div>
 
-      {quote.phase === "ready" && (
-        <p className="flex justify-between gap-4 rounded-xl bg-surface p-3 text-xs">
-          <span className="text-muted">You get at least</span>
-          <span className="font-mono">{tidy(fromUnits(minimum, tokenOf(to).decimals))} {tokenOf(to).symbol}</span>
-        </p>
-      )}
-      {to === NATIVE && <p className="text-[11px] text-muted">Any extra above the minimum arrives as wugnot, the wrapped form of GNOT.</p>}
+      <dl className="space-y-2 rounded-xl bg-surface p-3 text-xs">
+        <div className="flex justify-between gap-4">
+          <dt className="text-muted">You get at least</dt>
+          <dd className="font-mono">{quote.phase === "ready" ? `${tidy(fromUnits(minimum, tokenOf(to).decimals))} ${tokenOf(to).symbol}` : "Enter an amount"}</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-muted">Network fee and deposit</dt>
+          <dd>Shown in the next step</dd>
+        </div>
+      </dl>
+      {to === NATIVE && <p className="text-xs text-muted">Any extra above the minimum arrives as wugnot, the wrapped form of GNOT.</p>}
 
       <Button onClick={review} disabled={quote.phase !== "ready" || !address || tooMuch || minimum <= 0n} className="w-full" size="lg">
         {address ? "Check this swap" : "Create a wallet to swap"}

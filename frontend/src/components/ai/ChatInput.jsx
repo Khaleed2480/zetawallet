@@ -29,7 +29,7 @@ export default function ChatInput({ onSend, disabled }) {
           <ArrowUp size={16} />
         </button>
       </div>
-      <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
         <ShieldCheck size={11} /> You approve every payment, unless AI Spending is on.
       </p>
     </div>

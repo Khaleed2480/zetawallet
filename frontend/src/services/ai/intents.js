@@ -1,4 +1,5 @@
 import { fromUnits } from "../gno/units.js";
+import { answerExplain } from "./explain.js";
 import { answerPaste } from "./paste.js";
 
 // Understands clear wallet commands on the device, so they work without the AI service.
@@ -9,6 +10,9 @@ const APP = /\bgno\.land\/r\/[a-z0-9_./-]*[a-z0-9_]/;
 
 export function parseIntent(message) {
   const text = message.trim();
+  // First, because a transaction title can contain words such as "Sent 1 GNOT".
+  const explain = /^(?:please )?(?:explain|describe|what (?:was|is|happened (?:in|with)))\s+(?:my|this|the)\s+(?:last |latest |recent |newest )?transaction\b[?.]*(?::\s*(.+))?$/i.exec(text);
+  if (explain) return { type: "explain", title: explain[1] ?? "" };
   const named = new RegExp(`\\bbuy\\s+(?:some\\s+)?(gno\\.land/r/[\\w./-]*\\w|it|this)\\s+(?:with|for|using)\\s+${AMOUNT}\\s*gnot`, "i").exec(text);
   if (named) return { type: "swap", amount: named[2], from: "GNOT", to: named[1] };
 
@@ -44,7 +48,7 @@ export function describeLookup(info) {
   if (info.notes) {
     const { warnings, vouches } = info.notes;
     parts.push(warnings + vouches === 0 ? "Nobody has left a warning or a vouch about it on Zetora Guard." : `On Zetora Guard, ${warnings} warned about it and ${vouches} vouched for it.`);
-  } else parts.push("I could not read community warnings on this network.");
+  } else parts.push(info.level === "unrated" ? "Community ratings are not live on this network yet." : "I could not read community warnings on this network.");
   if (info.isApp && info.ageDays !== null) parts.push(`It was published ${info.ageDays < 1 ? "less than a day" : `${info.ageDays} days`} ago.`);
   parts.push("This is a signal, not proof that it is safe. I still check every transaction before you approve it.");
   return parts.join(" ");
@@ -56,7 +60,7 @@ function named(intent, token) {
   return token ? { ...intent, to: token.key, label: token.symbol } : null;
 }
 
-function receiptFor({ outcome, summary, changes, deposit, fee, left }) {
+function receiptFor({ outcome, summary, changes, deposit, fee, left }, chainId) {
   const rows = [
     ...changes.map((c) => ({ label: c.amount < 0n ? "Paid" : "Received, about", value: c.text })),
     ...(deposit > 0n ? [{ label: "Storage deposit", value: `${fromUnits(deposit)} GNOT` }] : []),
@@ -66,30 +70,32 @@ function receiptFor({ outcome, summary, changes, deposit, fee, left }) {
   if (outcome.status === "confirmed") {
     return {
       text: `Done. ${summary}.`,
-      card: { title: "Paid by AI", rows: [...rows, { label: "AI limit left", value: `${fromUnits(left > 0n ? left : 0n)} GNOT` }, { label: "Transaction", value: outcome.hash }] },
+      card: { title: "Paid by AI", hash: outcome.hash, chainId, rows: [...rows, { label: "AI limit left", value: `${fromUnits(left > 0n ? left : 0n)} GNOT` }, { label: "Transaction", value: outcome.hash }] },
       actions,
     };
   }
   if (outcome.status === "failed") return { text: `It did not go through: ${outcome.reason} A small fee may still have been charged.`, actions };
-  return { text: "I sent it but lost the answer. Check your transactions before you ask again, so you do not pay twice.", card: { title: "Not confirmed", rows: [{ label: "Transaction", value: outcome.hash }] }, actions };
+  return { text: "I sent it but lost the answer. Check your transactions before you ask again, so you do not pay twice.", card: { title: "Not confirmed", hash: outcome.hash, chainId, rows: [{ label: "Transaction", value: outcome.hash }] }, actions };
 }
 
 // Returns a chat reply, or null when the message should go to the AI service.
 // spend carries out clear orders when the user turned AI spending on.
-export async function answerLocally(message, { network, address, spend, token }) {
+export async function answerLocally(message, { network, address, spend, token, hash }) {
   const lookup = (target) => prepare({ type: "check", target }, { network, address });
   const pasted = await answerPaste(message, { network, lookup });
   if (pasted) return pasted;
   const intent = named(parseIntent(message), token);
   if (!intent) return null;
   const attempt = spend && ["swap", "send"].includes(intent.type) ? await spend(message) : null;
-  if (attempt?.done) return receiptFor(attempt);
-  const reply = await prepare(intent, { network, address });
+  if (attempt?.done) return receiptFor(attempt, network.id);
+  const reply = await prepare(intent, { network, address, hash });
   return attempt ? { ...reply, text: `${attempt.reason}\n\n${reply.text}` } : reply;
 }
 
-async function prepare(intent, { network, address }) {
+async function prepare(intent, { network, address, hash }) {
   switch (intent.type) {
+    case "explain":
+      return answerExplain(intent, { network, address, hash });
     case "swap":
       return {
         text: `I can set up a swap of **${intent.amount} ${intent.from}** to **${intent.label ?? intent.to}** on GnoSwap. You will see the live price and a safety check before you approve.`,

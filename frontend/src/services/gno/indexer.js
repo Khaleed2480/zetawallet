@@ -42,8 +42,7 @@ const HISTORY = `query History($me: String!, $after: Int!) {
 const blockTimes = new Map();
 
 export async function getHistory(network, address) {
-  const { latestBlockHeight } = await queryIndexer(network, "{ latestBlockHeight }");
-  const after = Math.max(0, latestBlockHeight - HISTORY_BLOCKS);
+  const after = recentStart(await getLatestHeight(network));
   const { getTransactions } = await queryIndexer(network, HISTORY, { me: address, after });
   const rows = (getTransactions ?? []).filter((tx) =>
     tx.messages.some(({ value: v }) => [v.from_address, v.to_address, v.caller, v.creator].includes(address))
@@ -61,17 +60,20 @@ export async function getHistory(network, address) {
   return rows.map((tx) => ({ ...tx, time: blockTimes.get(`${network.id} ${tx.block_height}`) ?? null }));
 }
 
-const APPROVES = `query Approves($me: String!) {
+const APPROVES = `query Approves($me: String!, $after: Int!) {
   getTransactions(
-    where: { success: { eq: true }, messages: { route: { eq: "vm" }, value: { MsgCall: { caller: { eq: $me }, func: { eq: "Approve" } } } } }
+    where: { success: { eq: true }, block_height: { gt: $after }, messages: { route: { eq: "vm" }, value: { MsgCall: { caller: { eq: $me }, func: { eq: "Approve" } } } } }
     order: { heightAndIndex: DESC }
     limit: 200
   ) { block_height messages { value { __typename ... on MsgCall { caller pkg_path func args } } } }
 }`;
 
-// Every token and spender pair this account ever approved directly.
-export async function getApprovalCalls(network, address) {
-  const { getTransactions } = await queryIndexer(network, APPROVES, { me: address });
+export const getLatestHeight = async (network) => (await queryIndexer(network, "{ latestBlockHeight }")).latestBlockHeight;
+export const recentStart = (latest) => Math.max(0, latest - HISTORY_BLOCKS);
+
+// Every token and spender pair this account approved directly after a block.
+export async function getApprovalCalls(network, address, after) {
+  const { getTransactions } = await queryIndexer(network, APPROVES, { me: address, after });
   const pairs = new Map();
   for (const tx of getTransactions ?? []) {
     for (const { value } of tx.messages) {

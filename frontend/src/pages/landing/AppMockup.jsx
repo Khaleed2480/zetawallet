@@ -8,7 +8,7 @@ export default function AppMockup() {
       <div className="relative">
         <div className="absolute -inset-3 rotate-[4deg] rounded-[2.5rem] bg-gradient-to-br from-[#fb923c] via-[#f97316] to-[#ef4444]" />
         <div className="lift relative rounded-[2rem] bg-night p-5 text-night-ink shadow-2xl">
-          <p className="text-sm text-night-muted">Onyx testnet</p>
+          <p className="text-sm text-night-muted">Your balance</p>
           <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">100 GNOT</p>
 
           <div className="mt-6 grid grid-cols-3 gap-2 text-xs">

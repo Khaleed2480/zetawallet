@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { TriangleAlert, ShieldCheck, Network } from "lucide-react";
+import { TriangleAlert, ShieldCheck } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import RiskIndicator from "@/components/ui/RiskIndicator";
@@ -9,7 +9,6 @@ import { RowSkeletons } from "@/components/ui/Skeleton";
 import NoWallet from "@/components/wallet/NoWallet";
 import { useAlerts } from "@/hooks/useWalletData";
 import { useApprovals } from "@/hooks/useApprovals";
-import { useWallet } from "@/hooks/useWallet";
 import { cn } from "@/lib/cn";
 
 function Stat({ label, value, note, icon: Icon, tone }) {
@@ -25,10 +24,9 @@ function Stat({ label, value, note, icon: Icon, tone }) {
 export default function SecurityPage() {
   const alerts = useAlerts();
   const approvals = useApprovals();
-  const { network } = useWallet();
   const [dismissed, setDismissed] = useState([]);
 
-  if (alerts.loading || approvals.loading) return <Card><RowSkeletons rows={3} /></Card>;
+  if (alerts.loading) return <Card><RowSkeletons rows={3} /></Card>;
   if (alerts.noWallet) return <NoWallet message="Security checks run once you have a wallet." />;
   if (alerts.error) return <Card><ErrorNotice onRetry={alerts.reload} /></Card>;
 
@@ -41,20 +39,19 @@ export default function SecurityPage() {
   const unlimited = realApprovals.filter((a) => a.unlimited).length;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+    <div className="mx-auto w-full max-w-xl space-y-4">
+      <div className="grid grid-cols-2 gap-3">
         <Stat label="Active alerts" value={active} note={active ? "Review recommended" : "Nothing needs review"} icon={TriangleAlert} tone={active ? "text-warning" : "text-success"} />
-        <Stat label="Unlimited allowances" value={unlimited} note="Contracts that can spend all of a token" icon={ShieldCheck} tone={unlimited ? "text-danger" : "text-success"} />
-        <Stat label="Network" value={network.isMainnet ? "Mainnet" : "Testnet"} note={network.name} icon={Network} />
+        <Stat label="Unlimited access" value={approvals.checking && !unlimited ? "…" : approvals.error ? "?" : unlimited} note={approvals.checking ? "Still checking older activity" : approvals.error ? "Could not finish checking" : "Apps that can take all of a token"} icon={ShieldCheck} tone={unlimited ? "text-danger" : approvals.checking || approvals.error ? "text-muted" : "text-success"} />
       </div>
 
       <Card>
         <div className="flex items-center justify-between p-4">
-          <h2 className="text-sm font-semibold">Observations and recommendations</h2>
-          <Link to="/app/approvals" className="text-xs text-accent hover:underline">Open Approvals</Link>
+          <h2 className="text-sm font-semibold">What we found</h2>
+          <Link to="/app/approvals" className="text-xs text-accent hover:underline">See permissions</Link>
         </div>
         {alertList.length === 0 ? (
-          <p className="border-t border-line p-6 text-center text-sm text-muted">No open observations.</p>
+          <p className="border-t border-line p-6 text-center text-sm text-muted">Nothing needs your attention.</p>
         ) : (
           <div className="divide-y divide-line border-t border-line">
             {alertList.map((a) => (
@@ -72,8 +69,8 @@ export default function SecurityPage() {
             ))}
           </div>
         )}
-        <p className="border-t border-line px-4 py-3 text-[11px] text-muted">
-          These are observations, not guarantees. No result means a transaction or contract is guaranteed safe.
+        <p className="border-t border-line px-4 py-3 text-xs text-muted">
+          A clean result is not a promise that an app is safe.
         </p>
       </Card>
     </div>

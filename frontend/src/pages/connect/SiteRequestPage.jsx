@@ -135,8 +135,8 @@ export default function SiteRequestPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-bg p-4">
-      <div className="mx-auto max-w-lg space-y-4">
+    <div className="flex min-h-dvh flex-col justify-center bg-bg p-4">
+      <div className="mx-auto w-full max-w-lg space-y-4">
         <Logo />
         {body}
       </div>

@@ -7,7 +7,7 @@ const variants = {
   danger: "border border-danger/40 text-danger hover:bg-danger/10",
 };
 const sizes = {
-  sm: "h-8 px-3 text-xs",
+  sm: "h-9 px-3 text-xs",
   md: "h-10 px-4 text-sm",
   lg: "h-12 px-6 text-base",
 };

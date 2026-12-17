@@ -105,7 +105,9 @@ export function scan({ messages, simulation, address, balance, tokens = {}, pric
     find("review", "The fee is high for this amount", `The network fee is ${fromUnits(fee)} GNOT to move ${fromUnits(spent)} GNOT. A larger amount costs about the same fee.`);
   }
 
-  const plainSend = messages.every((m) => m.type === "/bank.MsgSend");
+  const tokenPaths = new Set(Object.keys(tokens).map((key) => key.slice(0, key.lastIndexOf("."))));
+  const ownTransfer = ({ type, value }) => !fromSite && type === "/vm.m_call" && value.func === "Transfer" && tokenPaths.has(value.pkg_path);
+  const plainSend = messages.every((m) => m.type === "/bank.MsgSend" || ownTransfer(m));
   if (out.length && !incoming.length && !plainSend) {
     find(fromSite ? "high" : "review", "You pay and get nothing back", `${out.map((c) => amountText(c.key, c.amount)).join(" and ")} leaves your wallet and no tokens come back. That can be normal for a game or a fee. If you expected to receive something, stop.`);
   }

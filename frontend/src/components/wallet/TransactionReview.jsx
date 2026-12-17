@@ -3,6 +3,7 @@ import { CircleCheck, CircleX, Info, Loader2, ShieldAlert, ShieldCheck, Triangle
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import RiskIndicator from "@/components/ui/RiskIndicator";
+import TxLink from "@/components/ui/TxLink";
 import UnlockForm from "@/components/wallet/UnlockForm";
 import { useWallet } from "@/hooks/useWallet";
 import { reviewTransaction } from "@/services/safety/review";
@@ -43,6 +44,7 @@ function Outcome({ outcome, network, onClose }) {
       <h2 className="mt-3 text-lg font-semibold">{view.title}</h2>
       <p className="mt-1 text-sm text-muted">{view.text}</p>
       <p className="mt-3 break-all rounded-lg bg-surface p-3 font-mono text-xs">{outcome.hash}</p>
+      <TxLink hash={outcome.hash} chainId={network.id} className="mt-2 min-h-11" />
       <Button onClick={onClose} className="mt-4 w-full">Done</Button>
     </Card>
   );
@@ -185,7 +187,7 @@ export default function TransactionReview({ messages, memo = "", title = "Review
           </Button>
         )}
       </div>
-      <p className="flex items-start gap-1.5 text-[11px] text-muted">
+      <p className="flex items-start gap-1.5 text-xs text-muted">
         <ShieldCheck size={12} className="mt-0.5 shrink-0" />
         Signed on your device. The check is a test run, and results can change before it is final.
       </p>

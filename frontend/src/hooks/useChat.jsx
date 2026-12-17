@@ -3,11 +3,19 @@ import { useWallet } from "@/hooks/useWallet";
 import { useTokens } from "@/hooks/useWalletData";
 import { sendMessage } from "@/services/ai/aiClient";
 import { answerLocally } from "@/services/ai/intents";
+import { answerOffline } from "@/services/ai/offline";
 import { spendWithAi } from "@/services/ai/spend";
 import { getWallet } from "@/services/wallet/keystore";
 import { walletChanged } from "@/lib/liveStore";
 
 const ChatContext = createContext(null);
+
+// When the online AI is down, answer from the built in guides instead of showing an error.
+const askOnline = (request) =>
+  sendMessage(request).catch((error) => {
+    if (error?.status === 429) throw error;
+    return answerOffline(request.message);
+  });
 
 const uid = () => crypto.randomUUID();
 const makeConversation = () => ({ id: uid(), title: "New chat", messages: [] });
@@ -31,7 +39,7 @@ export function ChatProvider({ children }) {
     );
 
   const send = useCallback(
-    async (text, { typed = false } = {}) => {
+    async (text, { typed = false, hash = null } = {}) => {
       const clean = text.trim();
       if (!clean || loading) return;
       const convId = active.id;
@@ -58,7 +66,7 @@ export function ChatProvider({ children }) {
           if (result?.done) walletChanged();
           return result;
         };
-        const reply = (await answerLocally(clean, { network, address, spend, token })) ?? (await sendMessage({ message: clean, history, context }));
+        const reply = (await answerLocally(clean, { network, address, spend, token, hash })) ?? (await askOnline({ message: clean, history, context }));
         addMessage(convId, { id: uid(), role: "ai", ...reply });
       } catch (e) {
         console.error("AI request failed:", e);

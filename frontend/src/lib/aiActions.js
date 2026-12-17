@@ -1,7 +1,7 @@
 export function resolveAction(action) {
   switch (action?.type) {
     case "OPEN_SEND":
-      return { to: "/app/send-receive", state: { token: action.token, amount: action.amount, to: action.to } };
+      return { to: "/app/send", state: { token: action.token, amount: action.amount, to: action.to } };
     case "OPEN_SWAP":
       return { to: "/app/swap", state: { from: action.from, to: action.to, amount: action.amount } };
     case "OPEN_APP":

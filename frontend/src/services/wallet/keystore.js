@@ -105,7 +105,9 @@ async function walletFromMnemonic(mnemonic) {
 }
 
 // Step 2 of creating (or importing): encrypt with the password, store, and unlock.
-export async function saveWallet(mnemonic, password) {
+// An existing wallet is never replaced unless the caller says the user agreed to it.
+export async function saveWallet(mnemonic, password, { replace = false } = {}) {
+  if (store.get() && !replace) throw new Error("WALLET_EXISTS");
   if (!password || password.length < 8) throw new Error("WEAK_PASSWORD");
   const { wallet, address } = await walletFromMnemonic(mnemonic);
 
@@ -133,6 +135,23 @@ export async function unlock(password) {
   } catch {
     throw new Error("WRONG_PASSWORD");
   }
+}
+
+// Reads the saved phrase after checking the password. Callers show it and never keep it.
+export async function readPhrase(password) {
+  const raw = store.get();
+  if (!raw) throw new Error("NO_WALLET");
+  const { salt, iv, data } = JSON.parse(raw);
+  try {
+    const key = await deriveKey(password, fromB64(salt));
+    return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, key, fromB64(data)));
+  } catch {
+    throw new Error("WRONG_PASSWORD");
+  }
+}
+
+export async function changePassword(current, next) {
+  return saveWallet(await readPhrase(current), next, { replace: true });
 }
 
 export function lock() {

@@ -1,4 +1,5 @@
 import { ArrowUpRight, ArrowDownLeft, Repeat, FileCode2, CircleCheck, Clock, CircleX } from "lucide-react";
+import TxLink from "@/components/ui/TxLink";
 import { cn } from "@/lib/cn";
 
 const typeIcon = { send: ArrowUpRight, receive: ArrowDownLeft, swap: Repeat, contract: FileCode2 };
@@ -20,22 +21,23 @@ export default function TransactionRow({ tx, onExplain }) {
         <Icon size={16} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{tx.title}</p>
+        <p className="break-words text-sm font-medium">{tx.title}</p>
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
-          {tx.network} · {tx.time} ·
+          {tx.time}
           <span className={cn("inline-flex items-center gap-1", status.cls)}>
             <StatusIcon size={11} /> {status.label}
           </span>
         </p>
       </div>
       <div className="hidden max-w-40 shrink-0 text-right sm:block">
-        <p className="truncate font-mono text-xs" title={tx.amount}>{tx.amount}</p>
-        <p className="font-mono text-[11px] text-muted">Gas {tx.fee}</p>
+        {tx.amount !== "None" && <p className="truncate font-mono text-xs" title={tx.amount}>{tx.amount}</p>}
+        {tx.fee !== "None" && <p className="font-mono text-xs text-muted">Fee {tx.fee}</p>}
       </div>
+      {onExplain && <TxLink iconOnly hash={tx.hash} chainId={tx.chainId} className="h-9 w-9 shrink-0 rounded-lg hover:bg-elevated" />}
       {onExplain && (
         <button
           onClick={() => onExplain(tx)}
-          className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium hover:border-accent hover:text-accent"
+          className="min-h-9 shrink-0 rounded-lg border border-line px-3 text-xs font-medium hover:border-accent hover:text-accent"
         >
           Explain
         </button>

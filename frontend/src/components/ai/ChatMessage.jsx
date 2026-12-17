@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles, Copy, Check, RotateCw } from "lucide-react";
 import ActionChip from "./ActionChip";
+import TxLink from "@/components/ui/TxLink";
 import Markdown from "./Markdown";
 import { cn } from "@/lib/cn";
 
@@ -44,7 +45,7 @@ export default function ChatMessage({ message, onRetry }) {
           {message.card?.rows?.length > 0 && (
             <div className="mt-3 rounded-xl border border-line bg-surface p-3">
               {message.card.title && (
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{message.card.title}</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{message.card.title}</p>
               )}
               <dl className="space-y-1.5 text-xs">
                 {message.card.rows.map((r, i) => (
@@ -54,6 +55,7 @@ export default function ChatMessage({ message, onRetry }) {
                   </div>
                 ))}
               </dl>
+              <TxLink hash={message.card.hash} chainId={message.card.chainId} className="mt-2 min-h-11" />
             </div>
           )}
 
@@ -64,7 +66,7 @@ export default function ChatMessage({ message, onRetry }) {
           )}
         </div>
 
-        <div className="mt-1 flex items-center gap-3 px-1 text-[11px] text-muted">
+        <div className="mt-1 flex items-center gap-3 px-1 text-xs text-muted">
           {!message.error && (
             <button onClick={copy} className="flex items-center gap-1 hover:text-ink">
               {copied ? <Check size={11} className="text-success" /> : <Copy size={11} />}

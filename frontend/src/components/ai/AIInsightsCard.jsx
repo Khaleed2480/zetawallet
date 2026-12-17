@@ -16,7 +16,7 @@ export default function AIInsightsCard() {
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Sparkles size={15} className="text-accent" /> What needs attention
         </h2>
-        <Link to="/app/security" className="text-xs text-accent hover:underline">Security Centre</Link>
+        <Link to="/app/security" className="text-xs text-accent hover:underline">Safety</Link>
       </div>
 
       <div className="mt-4 flex-1 divide-y divide-line">

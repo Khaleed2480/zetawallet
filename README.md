@@ -48,9 +48,9 @@ The web app opens at http://localhost:5173. No settings are needed.
 
 ### Install the extension
 
-1. In `frontend`, run `npm run build:ext`.
+1. Download it from the [website](https://zetawallet.vercel.app/#extension) and unzip it, or run `npm run build:ext` in `frontend`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and pick the `dist-extension` folder in the project root.
+3. Choose **Load unpacked** and pick the `zetora-extension` folder, or `dist-extension` in the project root if you built it.
 4. Create a wallet, then get free test GNOT from https://faucet.gno.land.
 
 ### Commands
@@ -60,7 +60,7 @@ Run these inside `frontend`.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the web app |
-| `npm run build` | Builds the web app into `frontend/dist` |
+| `npm run build` | Builds the web app into `frontend/dist`, with the extension as a download |
 | `npm run build:ext` | Builds the extension into `dist-extension` |
 | `npm test` | Runs the tests |
 | `npm run check` | Lint, tests and both builds |

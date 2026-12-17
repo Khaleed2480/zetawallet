@@ -12,13 +12,13 @@ export default function AssistantPage() {
   useEffect(() => {
     if (state?.prompt && handled.current !== state.prompt) {
       handled.current = state.prompt;
-      send(state.prompt);
+      send(state.prompt, { hash: state.hash });
       navigate(pathname, { replace: true, state: null });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
   return (
-    <div className="mx-auto h-full min-h-[360px] max-w-3xl">
+    <div className="absolute inset-0 mx-auto min-h-[360px] max-w-3xl">
       <ChatPanel />
     </div>
   );

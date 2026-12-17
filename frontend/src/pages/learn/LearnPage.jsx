@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search, BookOpen, Sparkles } from "lucide-react";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import { learnTopics } from "./topics";
+import { learnTopics } from "@/lib/learnTopics";
 import { cn } from "@/lib/cn";
 
 const levels = ["All", "Foundational", "Intermediate", "Security"];
@@ -24,10 +24,7 @@ export default function LearnPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4">
-      <div>
-        <h2 className="text-base font-semibold">DeFi and security learning centre</h2>
-        <p className="text-xs text-muted">Plain-language guides. Ask the AI to go deeper on any topic.</p>
-      </div>
+      <p className="text-sm text-muted">Short guides in plain words.</p>
 
       <div className="space-y-3">
         <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 focus-within:border-accent">
@@ -58,17 +55,20 @@ export default function LearnPage() {
       {list.length === 0 ? (
         <Card className="p-8 text-center text-sm text-muted">No topics match your search.</Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t) => (
             <Card key={t.id} className="flex flex-col p-5">
-              <p className="flex items-center gap-1.5 text-[11px] text-muted">
+              <p className="flex items-center gap-1.5 text-xs text-muted">
                 <BookOpen size={12} className="text-accent" /> {t.level} · {t.read} read
               </p>
-              <h3 className="mt-2 text-sm font-semibold">{t.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-muted">{t.summary}</p>
-              <ul className="mt-3 flex-1 list-disc space-y-1.5 pl-4 text-xs text-muted">
-                {t.points.map((p) => <li key={p}>{p}</li>)}
-              </ul>
+              <h3 className="mt-2 text-base font-semibold">{t.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{t.summary}</p>
+              <details className="mt-2 flex-1">
+                <summary className="flex min-h-9 cursor-pointer items-center text-xs font-medium text-accent">What to remember</summary>
+                <ul className="mt-1 list-disc space-y-1.5 pl-4 text-sm text-muted">
+                  {t.points.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+              </details>
               <Button
                 variant="secondary"
                 size="sm"
